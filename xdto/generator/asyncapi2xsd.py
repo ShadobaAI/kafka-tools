@@ -5,7 +5,6 @@ separate within this single-file command-line tool.
 """
 
 import argparse
-import copy
 import os
 import re
 import sys
@@ -99,6 +98,8 @@ class Model:
     namespace: str
     simple_types: tuple[SimpleType, ...]
     object_types: tuple[ObjectType, ...]
+    # Inline message payloads can introduce types used only for checking examples.
+    example_types: tuple[SimpleType | ObjectType, ...] = ()
 
 # Bounded YAML loading
 
@@ -570,8 +571,7 @@ def channel_names(document, schemas, prefix, suffix):
                 message_key = local_reference(message["$ref"], "#/components/messages/", definitions, entry_path + ".$ref")
                 message = mapping(definitions[message_key], "$.components.messages." + message_key)
             payload = message.get("payload")
-            # Only named schema links contribute to naming. Inline payloads do
-            # not replace components.schemas and are irrelevant to compilation.
+            # Only a direct schema reference can supply a component's name.
             if not isinstance(payload, dict) or "$ref" not in payload:
                 continue
             schema_key = local_reference(payload["$ref"], SCHEMA_REF, schemas, entry_path + ".payload.$ref")
@@ -585,6 +585,19 @@ def channel_names(document, schemas, prefix, suffix):
                 raise SchemaError("name-conflict", path, f"schema {schema_key!r} has conflicting channel names")
             result[schema_key] = proposed
     return result
+
+
+def messages_with_examples(document):
+    groups = [("$.components.messages", document["components"].get("messages", {}))]
+    for channel_key, channel in sorted(document.get("channels", {}).items()):
+        groups.append((f"$.channels.{channel_key}.messages", channel.get("messages", {})))
+    for group_path, entries in groups:
+        for key, raw in sorted(mapping(entries, group_path).items()):
+            path = f"{group_path}.{key}"
+            message = mapping(raw, path)
+            # A referenced component is checked once at its declaration.
+            if "$ref" not in message and "examples" in message:
+                yield path, message
 
 
 class Compiler:
@@ -622,6 +635,7 @@ class Compiler:
         self.names = {key: canonical_channels.get(key, type_name(key, "$.components.schemas." + key)) for key in self.schemas}
         self.types = {}
         self.owners = {}
+        self.uuid_type_name = "UUID"
         self.resolved = {}
         self.active_definitions = set()
         self.pending_values = []
@@ -745,7 +759,7 @@ class Compiler:
             return self.resolved[key]
         use = self.schemas[key]
         schema, path = use.body, use.path
-        name = "UUID" if schema.get("format") == "uuid" else self.names[key]
+        name = self.uuid_type_name if schema.get("format") == "uuid" else self.names[key]
         if len(self.active_definitions) >= 100:
             raise SchemaError("limit", path, "reference expansion exceeds 100 nested definitions")
         self.resolved[key] = name  # Object recursion refers to an already allocated identity.
@@ -864,9 +878,11 @@ class Compiler:
     def simple_type(self, schema, name, path, *, named):
         base, facets = primitive(schema, path)
         if base == "tns:UUID":
-            self.register("UUID", "<UUID>")
-            self.types["UUID"] = SimpleType("UUID", "xs:string", (("length", "36"), ("pattern", UUID_PATTERN)), "<UUID>", "UUID identifier")
-            return "UUID"
+            name = self.uuid_type_name
+            self.register(name, "<UUID>")
+            self.types[name] = SimpleType(name, "xs:string", (("length", "36"), ("pattern", UUID_PATTERN)),
+                                          "<UUID>", "UUID identifier")
+            return name
         if not named:
             if not facets:
                 self.types.setdefault(base, SimpleType(base, base, (), "<" + base + ">", declared=False))
@@ -910,6 +926,35 @@ class Compiler:
             return self.simple_type(schema, proposed, path, named=False)
         return self.define(schema, proposed, path)
 
+    def remember_message_examples(self, message, path, type_name):
+        examples = message["examples"]
+        if not isinstance(examples, list):
+            raise SchemaError("annotation", path + ".examples", "expected a list")
+        payloads = []
+        for index, raw in enumerate(examples):
+            example_path = f"{path}.examples[{index}]"
+            example = mapping(raw, example_path)
+            if "payload" in example:
+                payloads.append((example["payload"], example_path + ".payload"))
+        if not payloads or "payload" not in message:
+            return
+
+        payload = message["payload"]
+        schema_path = path + ".payload"
+        use = self.occurrence(payload, schema_path)
+        name = self.child_type(use.body, type_name, use.path)
+        self.remember_values(payload, name, schema_path, use.nullable)
+        self.pending_values.extend(SchemaValue(name, value, value_path, use.nullable)
+                                   for value, value_path in payloads)
+
+    def message_example_types(self, document):
+        published = set(self.types)
+        # A validation-only UUID must coexist with any user component named UUID.
+        self.uuid_type_name = "_MessageUUID"
+        for index, (path, message) in enumerate(messages_with_examples(document)):
+            self.remember_message_examples(message, path, f"_MessagePayload{index}")
+        return tuple(target for name, target in self.types.items() if name not in published)
+
     def finish(self):
         for key in sorted(self.schemas):
             name = self.named(key)
@@ -942,7 +987,9 @@ class Compiler:
 
 def compile_document(document, namespace, prefix="", suffix=""):
     compiler = Compiler(document, namespace, prefix, suffix)
-    return compiler.finish(), tuple(compiler.pending_values)
+    model = compiler.finish()
+    model = replace(model, example_types=compiler.message_example_types(document))
+    return model, tuple(compiler.pending_values)
 
 # XSD validation and atomic publication
 
@@ -1050,17 +1097,18 @@ def primitive_kind(target):
     return "string"
 
 
-def validate_values(model, root, values):
+def validate_values(model, values):
     """Validate JSON/XDTO values; use XMLSchema for primitive facets only.
 
     The compiler resolves nullability for each value occurrence. Validate JSON
     presence and collection cardinality directly; XMLSchema checks scalar facets.
     No whole-object XML is manufactured to emulate JSON collections.
     """
-    types = {target.name: target for target in (*model.simple_types, *model.object_types)}
-    probes = copy.deepcopy(root)
+    types = {target.name: target for target in (*model.simple_types, *model.object_types, *model.example_types)}
+    simple_types = tuple(target for target in types.values() if isinstance(target, SimpleType))
+    probes = build_schema(Model(model.namespace, simple_types, ()))
     tags = {}
-    for index, target in enumerate(model.simple_types):
+    for index, target in enumerate(simple_types):
         tag = "Probe" + str(index)
         tags[target.name] = tag
         element = node(probes, "element", name=tag, **type_attributes(target))
@@ -1118,7 +1166,7 @@ def validate_values(model, root, values):
             else:
                 validate_value(field.type_name, child, field_path, depth + 1, field.nullable)
 
-    for target in model.simple_types:
+    for target in simple_types:
         for index, (_, value) in enumerate(facet for facet in target.facets if facet[0] == "enumeration"):
             try:
                 validate_simple(target.name, value, target.path + f".enum[{index}]")
@@ -1138,7 +1186,7 @@ def render(model, values=()):
         root = etree.fromstring(data)
         paths = {v.name: v.path for v in (*model.simple_types, *model.object_types)}
         compile_xsd(root, paths)
-        validate_values(model, root, values)
+        validate_values(model, values)
         return data
     except (ValueError, TypeError) as exc:
         if isinstance(exc, SchemaError):

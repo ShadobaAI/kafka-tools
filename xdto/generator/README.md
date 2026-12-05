@@ -129,6 +129,12 @@ Regex-профиль: ASCII-литералы, положительные ASCII-�
 
 Для строки с `format: email` генератор записывает формат в `xs:documentation`. Проверка значения учитывает заданные в YAML `minLength`, `maxLength`, `pattern` и `enum`. Формат адреса электронной почты служит [аннотацией JSON Schema](https://json-schema.org/draft/2020-12/json-schema-validation#name-format-annotation-vocabular). Неизвестный формат вызывает ошибку.
 
+### Примеры сообщений
+
+В `components.messages` и в сообщениях, объявленных прямо в `channels.<канал>.messages`, генератор проверяет каждый `examples[i].payload` по схеме тела сообщения. Схему можно указать локальной ссылкой на `components.schemas` или описать в самом сообщении средствами поддерживаемого профиля. Проверка применяет те же правила, что и для `Schema.examples`. Явный `payload: null` требует разрешения в схеме. Пример только с `headers` пропускает проверку тела.
+
+При ошибке генератор указывает путь к значению, например `$.components.messages.OrderCreated.examples[0].payload.comment`, и завершает работу до записи XSD. Встроенные схемы сообщений используются в памяти для проверки примеров.
+
 ### Запись значений по умолчанию XSD
 
 Генератор записывает атрибуты, значения которых отличаются от стандартных для XSD. Для `minOccurs` и `maxOccurs` значение по умолчанию равно `1`, для `nillable` — `false`, для `attributeFormDefault` — `unqualified`. Значения `minOccurs="0"`, `maxOccurs="unbounded"`, `nillable="true"` и `elementFormDefault="qualified"` указываются явно.

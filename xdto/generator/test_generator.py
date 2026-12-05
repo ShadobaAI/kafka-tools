@@ -763,6 +763,68 @@ class GeneratorTests(unittest.TestCase):
                        obj({"name": {"type": "string"}}, ["name"], default={})):
             self.rejects(document(A=schema))
 
+    def test_message_examples_match_schema_examples(self):
+        body = obj({"comment": {"type": ["string", "null"]},
+                    "tags": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string"}}},
+                   ["comment"])
+        spec = document(Body=body, Alias=ref("Body"))
+        message = {"payload": ref("Alias")}
+        spec["components"]["messages"] = {"Event": message}
+        link = {"$ref": "#/components/messages/Event"}
+        spec["channels"] = {"first": {"messages": {"event": link}}, "second": {"messages": {"event": link}}}
+        expected = generate_xsd(spec, NS)
+        cases = (({"comment": None}, None), ({"comment": "", "tags": ["a", "b"]}, None),
+                 ({}, ".comment"), (None, ""), ({"comment": "", "tags": []}, ".tags"),
+                 ({"comment": "", "tags": ["a", "b", "c"]}, ".tags"),
+                 ({"comment": "", "tags": [None]}, ".tags[0]"))
+        for value, error_suffix in cases:
+            with self.subTest(value=value):
+                body["examples"] = [value]
+                if error_suffix is None:
+                    self.assertEqual(expected, generate_xsd(spec, NS))
+                else:
+                    self.assertEqual("$.components.schemas.Body.examples[0]" + error_suffix,
+                                     self.rejects(spec, "value").path)
+                del body["examples"]
+                message["examples"] = [{"headers": {"origin": "test"}}, {"payload": value}]
+                if error_suffix is None:
+                    self.assertEqual(expected, generate_xsd(spec, NS))
+                else:
+                    self.assertEqual("$.components.messages.Event.examples[1].payload" + error_suffix,
+                                     self.rejects(spec, "value").path)
+                del message["examples"]
+
+    def test_inline_channel_payload_examples_do_not_publish_types(self):
+        spec = document(Code={"type": "string", "enum": ["A"]})
+        row = obj({"code": ref("Code"), "amount": {"type": "integer", "minimum": 2}}, ["code", "amount"])
+        message = {"payload": {"type": ["array", "null"], "minItems": 1, "items": row}}
+        spec["channels"] = {"events": {"messages": {"inline": message}}}
+        expected = generate_xsd(spec, NS)
+        message["examples"] = [{"payload": None}, {"payload": [{"code": "A", "amount": 2}]}]
+        self.assertEqual(expected, generate_xsd(spec, NS))
+        message["examples"].append({"payload": [{"code": "A", "amount": 1}]})
+        self.assertEqual("$.channels.events.messages.inline.examples[2].payload[0].amount",
+                         self.rejects(spec, "value").path)
+
+    def test_inline_uuid_format_coexists_with_component_named_uuid(self):
+        spec = document(UUID={"type": "integer"})
+        expected = generate_xsd(spec, NS)
+        body = obj({"id": {"type": "string", "format": "uuid"}, "sequence": ref("UUID")}, ["id", "sequence"])
+        value = {"id": "550e8400-e29b-41d4-a716-446655440000", "sequence": 3}
+        spec["components"]["messages"] = {"Event": {"payload": body, "examples": [{"payload": value}]}}
+        self.assertEqual(expected, generate_xsd(spec, NS))
+        value["id"] = "invalid"
+        self.assertEqual("$.components.messages.Event.examples[0].payload.id", self.rejects(spec, "value").path)
+
+    def test_message_payload_uses_nullability_of_the_referenced_alias(self):
+        spec = document(Count={"type": "integer"}, Maybe=nullable_ref("Count"))
+        expected = generate_xsd(spec, NS)
+        message = {"payload": ref("Maybe"), "examples": [{"payload": None}, {"payload": 0}]}
+        spec["components"]["messages"] = {"CountEvent": message}
+        self.assertEqual(expected, generate_xsd(spec, NS))
+        message["payload"] = ref("Count")
+        self.assertEqual("$.components.messages.CountEvent.examples[0].payload", self.rejects(spec, "value").path)
+
     def test_stable_schema_order_and_input_not_mutated(self):
         spec = document(B=obj({"name": {"type": "string"}}), A={"type": "string"})
         before = copy.deepcopy(spec)
@@ -893,6 +955,21 @@ class FileTests(unittest.TestCase):
         self.source_text("components:\n  schemas:\n    A: {type: integer, enum: [wrong]}\n")
         with self.assertRaises(SchemaError):
             convert_file(self.source, self.output, NS)
+        self.assertEqual(b"previous", self.output.read_bytes())
+
+    def test_invalid_message_example_preserves_existing_output(self):
+        self.output.write_bytes(b"previous")
+        self.source_text("""components:
+  schemas:
+    Body: {type: object, properties: {comment: {type: string}}, required: [comment]}
+  messages:
+    Event:
+      payload: {$ref: '#/components/schemas/Body'}
+      examples: [{payload: {}}]
+""")
+        with self.assertRaises(SchemaError) as caught:
+            convert_file(self.source, self.output, NS)
+        self.assertEqual("$.components.messages.Event.examples[0].payload.comment", caught.exception.path)
         self.assertEqual(b"previous", self.output.read_bytes())
 
     def test_failed_replace_preserves_output_and_cleans_temporary(self):
