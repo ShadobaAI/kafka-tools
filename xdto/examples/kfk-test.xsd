@@ -21,12 +21,12 @@
       <xs:documentation>кфк_т_ТестовыйРегистрНакопления</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="document" type="tns:UUID" nillable="true">
+      <xs:element name="document" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>Регистратор</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="identifier" nillable="true">
+      <xs:element name="identifier">
         <xs:annotation>
           <xs:documentation>Идентификатор</xs:documentation>
         </xs:annotation>
@@ -36,17 +36,17 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="isActive" type="xs:boolean" nillable="true">
+      <xs:element name="isActive" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>Активность</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="period" type="xs:dateTime" nillable="true">
+      <xs:element name="period" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>Период</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="value" type="xs:double" nillable="true">
+      <xs:element name="value" type="xs:double">
         <xs:annotation>
           <xs:documentation>Значение</xs:documentation>
         </xs:annotation>
@@ -58,7 +58,7 @@
       <xs:documentation>кфк_т_ТестовыйСправочник</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="comment" nillable="true">
+      <xs:element name="comment">
         <xs:annotation>
           <xs:documentation>Комментарий</xs:documentation>
         </xs:annotation>
@@ -68,32 +68,32 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="dateTime" type="xs:dateTime" nillable="true">
+      <xs:element name="dateTime" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>ДатаИВремя</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="deleted" type="xs:boolean" nillable="true">
+      <xs:element name="deleted" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>ПометкаУдаления</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="enumeration" type="tns:TestEnumerations" nillable="true">
+      <xs:element name="enumeration" type="tns:TestEnumerations">
         <xs:annotation>
           <xs:documentation>Перечисление</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="id" type="tns:UUID" nillable="true">
+      <xs:element name="id" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>Ссылка</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="isEnabled" type="xs:boolean" nillable="true">
+      <xs:element name="isEnabled" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>Булево</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="name" nillable="true">
+      <xs:element name="name">
         <xs:annotation>
           <xs:documentation>Наименование</xs:documentation>
         </xs:annotation>
@@ -103,20 +103,27 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="number" type="xs:double" nillable="true">
+      <xs:element name="number" type="xs:double">
         <xs:annotation>
           <xs:documentation>Число</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="predefinedDataName" type="xs:string" nillable="true">
+      <xs:element name="predefinedDataName" type="xs:string">
         <xs:annotation>
           <xs:documentation>ИмяПредопределенныхДанных</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="tableRows" type="tns:TestCatalogs.TableRows" nillable="true"/>
+      <xs:element name="tableRows" type="tns:TestCatalogs.TableRows">
+        <xs:annotation>
+          <xs:documentation>ТабличнаяЧасть</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="TestCatalogs.TableRows">
+    <xs:annotation>
+      <xs:documentation>ТабличнаяЧасть</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
       <xs:element name="row" type="tns:TestCatalogs.TableRows.Row" minOccurs="0" maxOccurs="unbounded"/>
     </xs:sequence>
@@ -126,12 +133,12 @@
       <xs:documentation>Строка табличной части</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="dateTime" type="xs:dateTime" nillable="true">
+      <xs:element name="dateTime" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>ДатаИВремя</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="string" nillable="true">
+      <xs:element name="string">
         <xs:annotation>
           <xs:documentation>Строка</xs:documentation>
         </xs:annotation>
@@ -148,32 +155,32 @@
       <xs:documentation>кфк_т_ТестовыйДокумент</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="comment" type="xs:string" nillable="true">
+      <xs:element name="comment" type="xs:string">
         <xs:annotation>
           <xs:documentation>Комментарий</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="conducted" type="xs:boolean" nillable="true">
+      <xs:element name="conducted" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>Проведен</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="date" type="xs:dateTime" nillable="true">
+      <xs:element name="date" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>Дата</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="deleted" type="xs:boolean" nillable="true">
+      <xs:element name="deleted" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>ПометкаУдаления</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="id" type="tns:UUID" nillable="true">
+      <xs:element name="id" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>Ссылка</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="number" nillable="true">
+      <xs:element name="number">
         <xs:annotation>
           <xs:documentation>Номер</xs:documentation>
         </xs:annotation>
@@ -190,7 +197,7 @@
       <xs:documentation>кфк_т_ТестовыйРегистрСведений</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="comment" nillable="true">
+      <xs:element name="comment">
         <xs:annotation>
           <xs:documentation>Комментарий</xs:documentation>
         </xs:annotation>
@@ -200,32 +207,32 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="dateTime" type="xs:dateTime" nillable="true">
+      <xs:element name="dateTime" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>ДатаИВремя</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="identifierId" type="tns:UUID" nillable="true">
+      <xs:element name="identifierId" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>Идентификатор</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="isBoolean" type="xs:boolean" nillable="true">
+      <xs:element name="isBoolean" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>Булево</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="number" type="xs:double" nillable="true">
+      <xs:element name="number" type="xs:double">
         <xs:annotation>
           <xs:documentation>Число</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="period" type="xs:dateTime" nillable="true">
+      <xs:element name="period" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>Период</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="string" nillable="true">
+      <xs:element name="string">
         <xs:annotation>
           <xs:documentation>Строка</xs:documentation>
         </xs:annotation>
@@ -235,7 +242,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="testReferenceId" type="tns:UUID" nillable="true">
+      <xs:element name="testReferenceId" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>ТестоваяСсылка</xs:documentation>
         </xs:annotation>
@@ -247,12 +254,12 @@
       <xs:documentation>кфк_т_ТестовыйРегистрСведенийПР</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="document" type="tns:UUID" nillable="true">
+      <xs:element name="document" type="tns:UUID">
         <xs:annotation>
           <xs:documentation>Регистратор</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="identifier" nillable="true">
+      <xs:element name="identifier">
         <xs:annotation>
           <xs:documentation>Идентификатор</xs:documentation>
         </xs:annotation>
@@ -262,17 +269,17 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="isActive" type="xs:boolean" nillable="true">
+      <xs:element name="isActive" type="xs:boolean">
         <xs:annotation>
           <xs:documentation>Активность</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="period" type="xs:dateTime" nillable="true">
+      <xs:element name="period" type="xs:dateTime">
         <xs:annotation>
           <xs:documentation>Период</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="value" type="xs:double" nillable="true">
+      <xs:element name="value" type="xs:double">
         <xs:annotation>
           <xs:documentation>Значение</xs:documentation>
         </xs:annotation>

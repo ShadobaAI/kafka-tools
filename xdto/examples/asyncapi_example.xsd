@@ -49,15 +49,15 @@
       <xs:element name="occurredAt" type="xs:dateTime"/>
       <xs:element name="entity" type="tns:EntityRef"/>
       <xs:element name="operation" type="tns:OperationKind"/>
-      <xs:element name="oldValue" type="xs:string" nillable="true"/>
-      <xs:element name="newValue" type="xs:string" nillable="true"/>
-      <xs:element name="actor" type="tns:Person" nillable="true"/>
+      <xs:element name="oldValue" type="xs:string" minOccurs="0"/>
+      <xs:element name="newValue" type="xs:string" minOccurs="0"/>
+      <xs:element name="actor" type="tns:Person" minOccurs="0"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="CatalogItemRef">
     <xs:sequence>
       <xs:element name="refId" type="tns:UUID"/>
-      <xs:element name="refName" nillable="true">
+      <xs:element name="refName" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="100"/>
@@ -78,8 +78,13 @@
         </xs:simpleType>
       </xs:element>
       <xs:element name="kind" type="tns:ItemKind"/>
-      <xs:element name="parent" type="tns:CatalogItemRef" nillable="true"/>
-      <xs:element name="aliases" minOccurs="0" maxOccurs="10" nillable="true">
+      <xs:element name="parent" type="tns:CatalogItemRef" minOccurs="0"/>
+      <xs:element name="aliases" type="tns:CatalogItems.Aliases" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="CatalogItems.Aliases">
+    <xs:sequence>
+      <xs:element name="row" minOccurs="0" maxOccurs="10">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="100"/>
@@ -129,7 +134,7 @@
         </xs:simpleType>
       </xs:element>
       <xs:element name="id" type="tns:UUID"/>
-      <xs:element name="name" nillable="true">
+      <xs:element name="name" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="150"/>
@@ -160,7 +165,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="quality" type="tns:QualityKind" nillable="true"/>
+      <xs:element name="quality" type="tns:QualityKind" minOccurs="0"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="Person">
@@ -173,7 +178,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="email" nillable="true">
+      <xs:element name="email" minOccurs="0">
         <xs:annotation>
           <xs:documentation>format: email (JSON Schema annotation; XSD string constraints apply)</xs:documentation>
         </xs:annotation>
@@ -183,7 +188,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="manager" type="tns:Person" nillable="true"/>
+      <xs:element name="manager" type="tns:Person" minOccurs="0"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="StringListPayload">
@@ -200,7 +205,7 @@
   <xs:complexType name="TestDocument">
     <xs:sequence>
       <xs:element name="id" type="tns:UUID"/>
-      <xs:element name="externalId" nillable="true">
+      <xs:element name="externalId" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:minLength value="36"/>
@@ -219,9 +224,9 @@
         </xs:simpleType>
       </xs:element>
       <xs:element name="date" type="xs:date"/>
-      <xs:element name="createdAt" type="xs:dateTime" nillable="true"/>
-      <xs:element name="eventTime" type="xs:time" nillable="true"/>
-      <xs:element name="amount" minOccurs="0">
+      <xs:element name="createdAt" type="xs:dateTime" minOccurs="0"/>
+      <xs:element name="eventTime" type="xs:time" minOccurs="0"/>
+      <xs:element name="amount">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
@@ -229,7 +234,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="roundedAmount" minOccurs="0">
+      <xs:element name="roundedAmount">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
@@ -238,7 +243,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="ratio" nillable="true">
+      <xs:element name="ratio" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:float">
             <xs:minExclusive value="0"/>
@@ -246,7 +251,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="score" minOccurs="0" nillable="true">
+      <xs:element name="score" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:double">
             <xs:minInclusive value="0"/>
@@ -254,7 +259,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="quantity" minOccurs="0" nillable="true">
+      <xs:element name="quantity" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:int">
             <xs:minInclusive value="0"/>
@@ -262,7 +267,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="longCounter" minOccurs="0" nillable="true">
+      <xs:element name="longCounter" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:long">
             <xs:minInclusive value="0"/>
@@ -290,14 +295,8 @@
       </xs:element>
       <xs:element name="currency" type="tns:CurrencyCode"/>
       <xs:element name="owner" type="tns:Person"/>
-      <xs:element name="contacts" type="tns:ContactList" nillable="true"/>
-      <xs:element name="tags" minOccurs="0" maxOccurs="unbounded" nillable="true">
-        <xs:simpleType>
-          <xs:restriction base="xs:string">
-            <xs:maxLength value="50"/>
-          </xs:restriction>
-        </xs:simpleType>
-      </xs:element>
+      <xs:element name="contacts" type="tns:ContactList" minOccurs="0"/>
+      <xs:element name="tags" type="tns:TestDocument.Tags" minOccurs="0"/>
       <xs:element name="fixedTags" maxOccurs="3">
         <xs:simpleType>
           <xs:restriction base="xs:string">
@@ -306,43 +305,36 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="values" minOccurs="0" maxOccurs="5" nillable="true">
-        <xs:simpleType>
-          <xs:restriction base="xs:decimal">
-            <xs:minInclusive value="0"/>
-            <xs:fractionDigits value="3"/>
-          </xs:restriction>
-        </xs:simpleType>
-      </xs:element>
+      <xs:element name="values" type="tns:TestDocument.Values" minOccurs="0"/>
       <xs:element name="statusHistory" type="tns:LineStatus" maxOccurs="10"/>
-      <xs:element name="dimensions" type="tns:TestDocument.Dimensions" nillable="true"/>
+      <xs:element name="dimensions" type="tns:TestDocument.Dimensions" minOccurs="0"/>
       <xs:element name="lines" type="tns:TestDocument.Lines"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="TestDocument.Dimensions">
     <xs:sequence>
-      <xs:element name="width" minOccurs="0">
+      <xs:element name="width">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="height" minOccurs="0">
+      <xs:element name="height">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="depth" minOccurs="0" nillable="true">
+      <xs:element name="depth" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="unit" nillable="true">
+      <xs:element name="unit" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:enumeration value="mm"/>
@@ -368,14 +360,14 @@
         </xs:simpleType>
       </xs:element>
       <xs:element name="productId" type="tns:UUID"/>
-      <xs:element name="description" nillable="true">
+      <xs:element name="description" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="200"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="qty" minOccurs="0">
+      <xs:element name="qty">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
@@ -383,7 +375,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="price" minOccurs="0">
+      <xs:element name="price">
         <xs:simpleType>
           <xs:restriction base="xs:decimal">
             <xs:minInclusive value="0"/>
@@ -391,23 +383,46 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="lineStatus" type="tns:LineStatus" nillable="true"/>
-      <xs:element name="attributes" type="tns:TestDocument.Lines.Row.Attributes" nillable="true"/>
+      <xs:element name="lineStatus" type="tns:LineStatus" minOccurs="0"/>
+      <xs:element name="attributes" type="tns:TestDocument.Lines.Row.Attributes" minOccurs="0"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="TestDocument.Lines.Row.Attributes">
     <xs:sequence>
-      <xs:element name="color" nillable="true">
+      <xs:element name="color" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="30"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="size" nillable="true">
+      <xs:element name="size" minOccurs="0">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:maxLength value="30"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="TestDocument.Tags">
+    <xs:sequence>
+      <xs:element name="row" minOccurs="0" maxOccurs="unbounded">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="TestDocument.Values">
+    <xs:sequence>
+      <xs:element name="row" minOccurs="0" maxOccurs="5">
+        <xs:simpleType>
+          <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:fractionDigits value="3"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:element>

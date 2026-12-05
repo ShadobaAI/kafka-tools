@@ -5,7 +5,7 @@ info:
   version: '1.0.0'
 
 x-last-modified:
-  at: '2026-10-15T13:42:53'
+  at: '2026-12-05T17:04:01'
   name: Администратор
 
 defaultContentType: application/json
@@ -131,6 +131,12 @@ components:
           x-configuration-kind: Ресурс
           type: number
           format: double
+      required:
+        - document
+        - identifier
+        - isActive
+        - period
+        - value
     TestCatalogsPayload:
       title: кфк_т_ТестовыйСправочник
       description: 'СправочникСсылка.кфк_т_ТестовыйСправочник'
@@ -190,6 +196,7 @@ components:
           x-configuration-kind: Реквизит
           type: string
         tableRows:
+          title: ТабличнаяЧасть
           x-configuration-kind: ТабличнаяЧасть
           type: array
           items:
@@ -208,6 +215,20 @@ components:
                   x-configuration-kind: Реквизит
                   type: string
                   maxLength: 150
+              required:
+                - dateTime
+                - string
+      required:
+        - comment
+        - dateTime
+        - deleted
+        - enumeration
+        - id
+        - isEnabled
+        - name
+        - number
+        - predefinedDataName
+        - tableRows
     TestDocumentsPayload:
       title: кфк_т_ТестовыйДокумент
       description: 'ДокументСсылка.кфк_т_ТестовыйДокумент'
@@ -249,6 +270,13 @@ components:
           x-configuration-kind: Свойство
           type: string
           maxLength: 9
+      required:
+        - comment
+        - conducted
+        - date
+        - deleted
+        - id
+        - number
     TestInformationRegistersPayload:
       title: кфк_т_ТестовыйРегистрСведений
       description: 'РегистрСведенийЗапись.кфк_т_ТестовыйРегистрСведений'
@@ -304,6 +332,15 @@ components:
           format: uuid
           x-topics:
             - 1c.test-catalogs
+      required:
+        - comment
+        - dateTime
+        - identifierId
+        - isBoolean
+        - number
+        - period
+        - string
+        - testReferenceId
     TestInformationRegistersPRPayload:
       title: кфк_т_ТестовыйРегистрСведенийПР
       description: 'РегистрСведенийЗапись.кфк_т_ТестовыйРегистрСведенийПР'
@@ -312,6 +349,7 @@ components:
       properties:
         document:
           title: Регистратор
+          description: 'Регистратор'
           x-configuration-kind: Свойство
           type: string
           format: uuid
@@ -338,6 +376,12 @@ components:
           x-configuration-kind: Ресурс
           type: number
           format: double
+      required:
+        - document
+        - identifier
+        - isActive
+        - period
+        - value
     TestEnumerations:
       type: string
       enum:

@@ -10,9 +10,8 @@ import os
 import re
 import sys
 import tempfile
-import warnings
 from collections import defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -23,7 +22,7 @@ from lxml import etree
 # Validated model and input errors
 
 class SchemaWarning(UserWarning):
-    """A supported input setting overridden by the adapter profile."""
+    """Warning category for adapter profile adjustments."""
 
 
 class SchemaError(ValueError):
@@ -54,19 +53,25 @@ class Property:
     upper: int | None
     path: str
     description: str = ""
-    wrapped_array: bool = False
-    repeated: bool = False
     nullable: bool = False
+    required: bool = False
+    min_items: int | None = None  # JSON length for a list represented by repeated XML elements.
 
 
 @dataclass(frozen=True)
-class CollectionValue:
-    item_type: str
-    value: object
+class SchemaUse:
+    body: dict
+    nullable: bool
+    path: str  # Location of the non-null branch in the input.
+
+
+@dataclass(frozen=True)
+class FieldDefinition:
+    schema: dict
     path: str
-    lower: int
-    upper: int | None
-    nullable: bool = False
+    owner: str
+    has_siblings: bool
+    required: bool
 
 
 @dataclass(frozen=True)
@@ -75,6 +80,7 @@ class SchemaValue:
     value: object
     path: str
     nullable: bool = False
+    items: Property | None = None
 
 
 @dataclass(frozen=True)
@@ -426,13 +432,60 @@ def check_scalar(kind, value, path):
 
 SCHEMA_REF = "#/components/schemas/"
 ANNOTATIONS = {"title", "description", "deprecated", "default", "examples", "$comment"}
-STRUCTURE = {"type", "$ref", "properties", "required", "items", "minItems", "maxItems", "format", "enum", "additionalProperties"}
+STRUCTURE = {"type", "$ref", "allOf", "anyOf", "properties", "required", "items", "minItems", "maxItems", "format", "enum", "additionalProperties"}
+
+
+def field_constraints(schema):
+    """Compare validation and XDTO layout at schema nodes, preserving property names and literal values."""
+    if not isinstance(schema, dict):
+        return schema
+    constraints = {}
+    for key, value in schema.items():
+        if key in ANNOTATIONS or (key.startswith("x-") and key != "x-ordered"):
+            continue
+        if key == "properties" and isinstance(value, dict):
+            value = {name: field_constraints(child) for name, child in value.items()}
+        elif key == "items":
+            value = field_constraints(value)
+        elif key in ("allOf", "anyOf") and isinstance(value, list):
+            value = [field_constraints(branch) for branch in value]
+        elif key == "x-ordered":
+            value = value is not False
+        constraints[key] = value
+    return constraints
 
 
 def mapping(value, path):
     if not isinstance(value, dict):
         raise SchemaError("shape", path, "expected a mapping")
     return value
+
+
+def nullable_type(schema, path):
+    kinds = schema.get("type")
+    if not isinstance(kinds, list):
+        return schema, False
+    if len(kinds) != 2 or kinds.count("null") != 1:
+        raise SchemaError("type", path + ".type", "expected one value type and 'null'")
+    if "allOf" in schema:
+        raise SchemaError("unsupported", path, "use a null branch around the object composition")
+    body = {**schema, "type": kinds[1 - kinds.index("null")]}
+    values = schema.get("enum")
+    if not isinstance(values, list):
+        return body, True
+    # enum constrains null as well. Only its non-null members become XSD facets.
+    if None not in values:
+        return body, False
+    if values.count(None) != 1 or len(values) == 1:
+        raise SchemaError("enum", path + ".enum", "expected unique values and a non-null member")
+    index = values.index(None)
+    body["enum"] = values[:index] + values[index + 1:]
+    if "x-enumNames" in schema:
+        labels = schema["x-enumNames"]
+        if not isinstance(labels, list) or len(labels) != len(values) or not isinstance(labels[index], str):
+            raise SchemaError("annotation", path + ".x-enumNames", "expected one string label per enum value")
+        body["x-enumNames"] = labels[:index] + labels[index + 1:]
+    return body, True
 
 
 def xml_name(name, path):
@@ -539,8 +592,8 @@ class Compiler:
         check_document(document)
         mapping(document, "$")
         components = mapping(document.get("components"), "$.components")
-        self.schemas = mapping(components.get("schemas"), "$.components.schemas")
-        if not self.schemas:
+        self.raw_schemas = mapping(components.get("schemas"), "$.components.schemas")
+        if not self.raw_schemas:
             raise SchemaError("shape", "$.components.schemas", "at least one schema is required")
         if not isinstance(namespace, str) or any(c.isspace() for c in namespace) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", namespace):
             raise SchemaError("namespace", "$", "namespace must be a nonempty absolute URI without whitespace")
@@ -551,17 +604,18 @@ class Compiler:
         if not isinstance(prefix, str) or not isinstance(suffix, str):
             raise SchemaError("name", "$", "prefix and suffix must be strings")
         self.namespace = namespace
+        self.schemas = {}
+        for key, raw in self.raw_schemas.items():
+            path = "$.components.schemas." + key
+            xml_name(key, path)
+            self.schemas[key] = self.schema(raw, path)
+        self.canonical = {}
         for key in self.schemas:
-            xml_name(key, "$.components.schemas." + key)
-        channels = channel_names(document, self.schemas, prefix, suffix)
+            self.resolve_alias(key)
+        channels = channel_names(document, {key: use.body for key, use in self.schemas.items()}, prefix, suffix)
         canonical_channels = {}
         for key, proposed in channels.items():
-            seen = set()
-            while isinstance(self.schemas[key], dict) and "$ref" in self.schemas[key]:
-                if key in seen:
-                    raise SchemaError("alias-cycle", "$.components.schemas." + key, "cyclic type aliases")
-                seen.add(key)
-                key = local_reference(self.schemas[key]["$ref"], SCHEMA_REF, self.schemas, "$.components.schemas." + key + ".$ref")
+            key = self.canonical[key]
             if key in canonical_channels and canonical_channels[key] != proposed:
                 raise SchemaError("name-conflict", "$.components.schemas." + key, "aliases/channels propose conflicting names for one type")
             canonical_channels[key] = proposed
@@ -571,6 +625,32 @@ class Compiler:
         self.resolved = {}
         self.active_definitions = set()
         self.pending_values = []
+        self.base_fields = {}
+        self.expanded_properties = 0
+
+    def reference(self, schema, path):
+        return local_reference(schema["$ref"], SCHEMA_REF, self.raw_schemas, path + ".$ref")
+
+    def resolve_alias(self, key):
+        aliases = []
+        seen = set()
+        while key not in self.canonical:
+            if key in seen:
+                raise SchemaError("alias-cycle", "$.components.schemas." + key, "cyclic type aliases")
+            use = self.schemas[key]
+            if "$ref" not in use.body:
+                self.canonical[key] = key
+                break
+            seen.add(key)
+            aliases.append(key)
+            key = self.reference(use.body, use.path)
+        target = self.canonical[key]
+        nullable = self.schemas[key].nullable
+        for alias in reversed(aliases):
+            use = self.schemas[alias]
+            nullable = nullable or use.nullable
+            self.canonical[alias] = target
+            self.schemas[alias] = replace(use, nullable=nullable)
 
     def schema(self, raw, path):
         schema = mapping(raw, path)
@@ -586,23 +666,47 @@ class Compiler:
         if "x-topics" in schema and (not isinstance(schema["x-topics"], list) or
                                      any(not isinstance(v, str) or not v for v in schema["x-topics"])):
             raise SchemaError("annotation", path + ".x-topics", "expected a list of nonempty addresses")
+        if "anyOf" in schema:
+            branches = schema["anyOf"]
+            if (not isinstance(branches, list) or len(branches) != 2 or
+                    branches.count({"type": "null"}) != 1):
+                raise SchemaError("unsupported", path + ".anyOf", "expected a null branch and one value schema")
+            siblings = {k: v for k, v in schema.items() if k != "anyOf"}
+            if any(k not in ANNOTATIONS and not k.startswith("x-") for k in siblings):
+                raise SchemaError("unsupported", path, "structural siblings of nullable anyOf are unsupported")
+            index = 1 - branches.index({"type": "null"})
+            branch = self.schema(branches[index], f"{path}.anyOf[{index}]")
+            return SchemaUse({**branch.body, **siblings}, True, branch.path)
+        nullable = False
         if "$ref" in schema:
             siblings = set(schema).difference(ANNOTATIONS | {"$ref"})
             siblings = {key for key in siblings if not key.startswith("x-")}
             if siblings:
                 raise SchemaError("unsupported", path, "structural siblings of $ref are not supported")
-            local_reference(schema["$ref"], SCHEMA_REF, self.schemas, path + ".$ref")
+            self.reference(schema, path)
         else:
+            schema, nullable = nullable_type(schema, path)
             kind = schema.get("type")
             if not isinstance(kind, str) or kind not in set(BASES) | {"object", "array"}:
-                raise SchemaError("type", path + ".type", "expected an explicit supported type; null/unions are outside the profile")
-            applicable = {"properties", "required", "additionalProperties"} if kind == "object" else {"items", "minItems", "maxItems"} if kind == "array" else {"format", "enum"} | STRING_KEYS | NUMBER_KEYS
+                raise SchemaError("type", path + ".type", "expected an explicit supported value type")
+            if kind == "object":
+                applicable = {"properties", "required", "additionalProperties", "allOf"}
+            elif kind == "array":
+                applicable = {"items", "minItems", "maxItems"}
+            else:
+                applicable = {"format", "enum"} | STRING_KEYS | NUMBER_KEYS
             if "additionalProperties" in schema and not isinstance(schema["additionalProperties"], bool):
                 raise SchemaError("unsupported", path + ".additionalProperties", "expected true or false")
             wrong = set(schema).intersection(STRUCTURE | STRING_KEYS | NUMBER_KEYS).difference(applicable | {"type"})
             if wrong:
                 raise SchemaError("keyword", path, f"keywords incompatible with {kind}: {sorted(wrong)}")
-        return schema
+        return SchemaUse(schema, nullable, path)
+
+    def occurrence(self, raw, path):
+        use = self.schema(raw, path)
+        if "$ref" in use.body and self.schemas[self.reference(use.body, use.path)].nullable:
+            return replace(use, nullable=True)
+        return use
 
     def register(self, name, path):
         if name in self.owners and self.owners[name] != path:
@@ -618,7 +722,7 @@ class Compiler:
             text += " format: email (JSON Schema annotation; XSD string constraints apply)"
         return text.strip()
 
-    def remember_values(self, schema, name, path, nullable=False, collection=None):
+    def remember_values(self, schema, name, path, nullable, items=None):
         """Record annotations after their occurrence's value context is resolved."""
         entries = []
         if "default" in schema:
@@ -629,113 +733,131 @@ class Compiler:
             entries.extend((value, f"{path}.examples[{index}]")
                            for index, value in enumerate(schema["examples"]))
         for value, value_path in entries:
-            if collection is None:
-                entry = SchemaValue(name, value, value_path, nullable)
-            else:
-                lower, upper = collection
-                entry = CollectionValue(name, value, value_path, lower, upper, nullable)
-            self.pending_values.append(entry)
-
-    def resolve_schema(self, schema, path):
-        """Resolve structural aliases while retaining the original YAML constraints."""
-        seen = set()
-        while "$ref" in schema:
-            key = local_reference(schema["$ref"], SCHEMA_REF, self.schemas, path + ".$ref")
-            if key in seen:
-                raise SchemaError("alias-cycle", path, "cyclic type aliases")
-            seen.add(key)
-            path = "$.components.schemas." + key
-            schema = self.schema(self.schemas[key], path)
-        return schema
+            self.pending_values.append(SchemaValue(name, value, value_path, nullable, items))
+        for index, branch in enumerate(schema.get("anyOf", [])):
+            if branch != {"type": "null"}:
+                branch_path = f"{path}.anyOf[{index}]"
+                self.remember_values(branch, name, branch_path, self.occurrence(branch, branch_path).nullable, items)
 
     def named(self, key):
+        key = self.canonical[key]
         if key in self.resolved:
             return self.resolved[key]
-        aliases = []
-        seen = set()
-        while True:
-            if key in self.resolved:
-                name = self.resolved[key]
-                break
-            if key in seen:
-                raise SchemaError("alias-cycle", "$.components.schemas." + key, "cyclic type aliases")
-            seen.add(key)
-            path = "$.components.schemas." + key
-            schema = self.schema(self.schemas[key], path)
-            if "$ref" not in schema:
-                name = "UUID" if schema.get("format") == "uuid" else self.names[key]
-                break
-            aliases.append((key, schema, path))
-            key = local_reference(schema["$ref"], SCHEMA_REF, self.schemas, path + ".$ref")
-        for alias, schema, path in aliases:
-            self.resolved[alias] = name
-            self.remember_values(schema, name, path)
-        if key in self.resolved:
-            return name
-        path = "$.components.schemas." + key
-        schema = self.schema(self.schemas[key], path)
+        use = self.schemas[key]
+        schema, path = use.body, use.path
+        name = "UUID" if schema.get("format") == "uuid" else self.names[key]
         if len(self.active_definitions) >= 100:
             raise SchemaError("limit", path, "reference expansion exceeds 100 nested definitions")
         self.resolved[key] = name  # Object recursion refers to an already allocated identity.
         self.active_definitions.add(key)
         try:
-            name = self.define(schema, name, path)
-            self.remember_values(schema, name, path)
-            return name
+            return self.define(schema, name, path)
         finally:
             self.active_definitions.remove(key)
 
+    def object_fields(self, schema, name, path, ancestors=()):
+        own = mapping(schema.get("properties", {}), path + ".properties")
+        own_required = schema.get("required", [])
+        if not isinstance(own_required, list) or any(not isinstance(v, str) for v in own_required):
+            raise SchemaError("required", path + ".required", "expected a list of field names")
+        required = set(own_required)
+        if len(required) != len(own_required):
+            raise SchemaError("required", path + ".required", "duplicate or unknown field names")
+        parts = []
+        if "allOf" in schema:
+            bases = schema["allOf"]
+            if not isinstance(bases, list) or not bases:
+                raise SchemaError("unsupported", path + ".allOf", "expected local references to base objects")
+            for index, base in enumerate(bases):
+                base_path = f"{path}.allOf[{index}]"
+                if not isinstance(base, dict) or set(base) != {"$ref"}:
+                    raise SchemaError("unsupported", base_path, "expected a local reference to a base object")
+                key = self.canonical[self.reference(base, base_path)]
+                use = self.schemas[key]
+                if key in ancestors or use.body.get("type") != "object":
+                    raise SchemaError("representation", base_path, "expected an acyclic composition of object types")
+                if len(ancestors) >= 100:
+                    raise SchemaError("limit", base_path, "base object expansion exceeds 100 levels")
+                if key not in self.base_fields:
+                    self.base_fields[key] = self.object_fields(use.body, self.names[key], use.path,
+                                                               ancestors + (key,))
+                parts.append(self.base_fields[key])
+        if parts:
+            self.expanded_properties += len(own) + sum(len(fields) for fields, _, _ in parts)
+            if self.expanded_properties > MAX_NODES:
+                raise SchemaError("limit", path + ".allOf", "base object expansion exceeds the property limit")
+        field_names = set(own)
+        for fields, keys, _ in parts:
+            field_names.update(fields)
+            required.update(keys)
+        if required.difference(field_names):
+            raise SchemaError("required", path + ".required", "unknown field names")
+        has_siblings = len(field_names) > 1
+        declared = {field: FieldDefinition(raw, path + ".properties." + field, name, has_siblings, field in required)
+                    for field, raw in own.items()}
+        parts.append((declared, required, schema.get("additionalProperties")))
+        properties = {}
+        openness = None
+        for fields, _, additional in parts:
+            for field, definition in fields.items():
+                prior = properties.get(field)
+                if (prior is not None and prior.schema is not definition.schema
+                        and field_constraints(prior.schema) != field_constraints(definition.schema)):
+                    raise SchemaError("representation", definition.path, f"conflicting allOf definitions of {field!r}")
+                # The local declaration follows the bases in allOf order and takes precedence for annotations.
+                properties[field] = definition
+            if additional is not None and openness is not False:
+                openness = additional
+        for fields, _, additional in parts:
+            if additional is False and properties.keys() - fields.keys():
+                raise SchemaError("representation", path, "allOf introduces properties forbidden by a closed branch")
+        return properties, required, openness
+
     def define(self, schema, name, path):
         if schema["type"] == "array":
-            self.register(name, path)
-            lower, upper, item_name = self.array_items(schema, name + ".Row", path)
-            self.types[name] = ObjectType(name, (Property("row", item_name, lower, upper, path, repeated=True),), path, self.description(schema), array_value=True)
-            return name
+            row = self.array_items(schema, name + ".Row", path, self.array_bounds(schema, path))
+            return self.array_type(schema, name, path, row)
         if schema["type"] in BASES:
             return self.simple_type(schema, name, path, named=True)
+        if self.owners.get(name) == path:
+            return name  # An inherited inline object can already be defined or under construction.
         self.register(name, path)
-        properties = mapping(schema.get("properties", {}), path + ".properties")
-        required = schema.get("required", [])
-        if not isinstance(required, list) or any(not isinstance(v, str) for v in required):
-            raise SchemaError("required", path + ".required", "expected a list of field names")
-        if len(set(required)) != len(required) or set(required).difference(properties):
-            raise SchemaError("required", path + ".required", "duplicate or unknown field names")
+        properties, required, openness = self.object_fields(schema, name, path)
         fields = []
-        for field, raw in properties.items():
-            field_path = path + ".properties." + field
+        for field, definition in properties.items():
+            raw, field_path = definition.schema, definition.path
             xml_name(field, field_path)
             if field == "AdditionalInfo":
                 raise SchemaError("representation", field_path, "AdditionalInfo requires a separate platform serialization contract")
-            child = self.schema(raw, field_path)
+            use = self.occurrence(raw, field_path)
+            child = use.body
+            proposed = definition.owner + "." + type_name(field, field_path)
+            is_required = field in required
+            description = self.description(child)
             if child.get("type") == "array":
-                proposed_item = name + "." + type_name(field, field_path) + ".Row" if len(properties) > 1 else name + ".Row"
-                lower, upper, item_name = self.array_items(child, proposed_item, field_path)
-                object_rows = not isinstance(self.types.get(item_name), SimpleType)
-                wrapped = object_rows and len(properties) > 1
-                is_required = field in required
-                nullable = self.array_nullable(is_required, lower, field_path)
-                if wrapped:
-                    table_name = name + "." + type_name(field, field_path)
-                    self.register(table_name, field_path)
-                    self.types[table_name] = ObjectType(table_name, (Property("row", item_name, lower, upper, field_path, repeated=True),), field_path, self.description(child))
-                    fields.append(Property(field, table_name, 1, 1, field_path, self.description(child), wrapped_array=True, nullable=nullable))
+                bounds = self.array_bounds(child, use.path)
+                lower, upper = bounds
+                # The adapter flattens an object with a single repeated field. XDTO reads maxOccurs=1 as a scalar.
+                # An optional array's presence and the number of items need separate occurrence bounds.
+                # Inherited fields keep the layout of their declaration.
+                needs_container = (not definition.has_siblings or not definition.required
+                                   or use.nullable or lower == 0 or upper == 1)
+                row = self.array_items(child, proposed + ".Row", use.path, bounds)
+                table = not isinstance(self.types.get(row.type_name), SimpleType)
+                if table or needs_container:
+                    child_name = self.array_type(child, proposed, use.path, row)
                 else:
-                    fields.append(Property(field, item_name, lower, upper, field_path, self.description(child), repeated=True, nullable=nullable))
-                self.remember_values(child, item_name, field_path, nullable, (lower, upper))
+                    fields.append(replace(row, name=field, description=description, required=is_required,
+                                          lower=row.lower if is_required else 0))
+                    self.remember_values(raw, row.type_name, field_path, use.nullable, items=row)
+                    continue
             else:
-                proposed = name + "." + type_name(field, field_path)
-                child_name = self.child_type(child, proposed, field_path)
-                minimum = self.field_minimum(child, field_path)
-                target = self.types.get(child_name)
-                nullable = field not in required
-                is_array = isinstance(target, ObjectType) and target.array_value
-                if is_array:
-                    nullable = self.array_nullable(field in required, target.properties[0].lower, field_path)
-                lower = 1 if is_array else int(minimum != 0)
-                fields.append(Property(field, child_name, lower, 1, field_path, self.description(child), nullable=nullable))
-                self.remember_values(child, child_name, field_path, nullable)
+                child_name = self.child_type(child, proposed, use.path)
+            fields.append(Property(field, child_name, int(is_required), 1, field_path, description,
+                                   nullable=use.nullable, required=is_required))
+            self.remember_values(raw, child_name, field_path, use.nullable)
         self.types[name] = ObjectType(name, tuple(fields), path, self.description(schema),
-                                      is_open=schema.get("additionalProperties", False),
+                                      is_open=bool(openness),
                                       ordered=schema.get("x-ordered") is not False)
         return name
 
@@ -755,44 +877,43 @@ class Compiler:
         self.types[name] = SimpleType(name, base, facets, path, self.description(schema))
         return name
 
-    @staticmethod
-    def array_nullable(is_required, lower, path):
-        if not is_required and lower > 0:
-            warnings.warn(f"[array-nullable] {path}: nullable ignored because minItems={lower} is positive", SchemaWarning, stacklevel=3)
-        return not is_required and lower == 0
+    def array_type(self, schema, name, path, row):
+        self.register(name, path)
+        self.types[name] = ObjectType(name, (row,), path, self.description(schema), array_value=True)
+        return name
 
-    def array_items(self, schema, proposed, path):
+    @staticmethod
+    def array_bounds(schema, path):
         lower = nonnegative(schema.get("minItems", 0), path + ".minItems")
         upper = nonnegative(schema["maxItems"], path + ".maxItems") if "maxItems" in schema else None
         if upper is not None and lower > upper:
             raise SchemaError("representation", path, "inconsistent array bounds")
-        item_path = path + ".items"
-        item = self.schema(schema.get("items"), item_path)
-        target = self.resolve_schema(item, item_path)
-        if target.get("type") == "array":
-            raise SchemaError("representation", item_path, "nested arrays are unsupported")
-        item_name = self.child_type(item, proposed, item_path)
-        self.remember_values(item, item_name, item_path)
-        return lower, upper, item_name
+        return lower, upper
 
-    def field_minimum(self, schema, path):
-        """Presence derives from YAML, not rounded or exclusive XSD facets."""
-        schema = self.resolve_schema(schema, path)
-        key = {"array": "minItems", "string": "minLength", "integer": "minimum", "number": "minimum"}.get(schema.get("type"))
-        return schema.get(key, 0 if key == "minItems" else 1) if key else 1
+    def array_items(self, schema, proposed, path, bounds):
+        lower, upper = bounds
+        item_path = path + ".items"
+        raw = schema.get("items")
+        item = self.occurrence(raw, item_path)
+        target = self.schemas[self.canonical[self.reference(item.body, item.path)]] if "$ref" in item.body else item
+        if target.body.get("type") == "array":
+            raise SchemaError("representation", item_path, "nested arrays are unsupported")
+        item_name = self.child_type(item.body, proposed, item.path)
+        self.remember_values(raw, item_name, item_path, item.nullable)
+        return Property("row", item_name, lower, upper, path, nullable=item.nullable, min_items=lower)
 
     def child_type(self, schema, proposed, path):
         """Compile a field/item type; its caller owns occurrence annotations."""
         if "$ref" in schema:
-            key = local_reference(schema["$ref"], SCHEMA_REF, self.schemas, path + ".$ref")
-            return self.named(key)
+            return self.named(self.reference(schema, path))
         if schema["type"] in BASES:
             return self.simple_type(schema, proposed, path, named=False)
         return self.define(schema, proposed, path)
 
     def finish(self):
         for key in sorted(self.schemas):
-            self.named(key)
+            name = self.named(key)
+            self.remember_values(self.raw_schemas[key], name, "$.components.schemas." + key, self.schemas[key].nullable)
         objects = [v for v in self.types.values() if isinstance(v, ObjectType)]
         # Required containment cycles have no finite object instance. Optional
         # edges and zero-row tables provide valid termination points.
@@ -880,6 +1001,9 @@ def build_schema(model):
         has_repeated_fields = any(field.upper is None or field.upper > 1 for field in target.properties)
         content = node(complex_type, "sequence" if target.ordered or has_repeated_fields else "all")
         for field in target.properties:
+            if field.upper == 0:
+                # With maxItems=0 the container has empty content. libxml2 can accept a row for maxOccurs="0".
+                continue
             target_type = types[field.type_name]
             attributes = {"name": field.name, **type_attributes(target_type)}
             if field.lower != 1:
@@ -952,13 +1076,13 @@ def validate_values(model, root, values):
         if not validator.validate(element):
             raise SchemaError("value", path, str(validator.error_log.last_error))
 
-    def validate_array(item_type, value, lower, upper, path, depth):
+    def validate_array(row, value, path, depth):
         if not isinstance(value, list):
             raise SchemaError("value", path, "expected an array")
-        if len(value) < lower or (upper is not None and len(value) > upper):
+        if len(value) < row.min_items or (row.upper is not None and len(value) > row.upper):
             raise SchemaError("value", path, "array length violates minItems/maxItems")
         for index, item in enumerate(value):
-            validate_value(item_type, item, f"{path}[{index}]", depth + 1)
+            validate_value(row.type_name, item, f"{path}[{index}]", depth + 1, row.nullable)
 
     def validate_value(name, value, path, depth=0, nullable=False):
         if depth > MAX_DEPTH:
@@ -974,8 +1098,7 @@ def validate_values(model, root, values):
             validate_simple(name, scalar_lexical(kind, value), path)
             return
         if target.array_value:
-            row = target.properties[0]
-            validate_array(row.type_name, value, row.lower, row.upper, path, depth)
+            validate_array(target.properties[0], value, path, depth)
             return
         if not isinstance(value, dict):
             raise SchemaError("value", path, "expected an object")
@@ -986,17 +1109,12 @@ def validate_values(model, root, values):
         for field in target.properties:
             field_path = path + "." + field.name
             if field.name not in value:
-                if field.lower > 0 and not field.nullable:
+                if field.required:
                     raise SchemaError("value", field_path, "required field is missing")
                 continue
             child = value[field.name]
-            if child is None:
-                validate_value(field.type_name, child, field_path, depth + 1, field.nullable)
-            elif field.wrapped_array:
-                row = types[field.type_name].properties[0]
-                validate_array(row.type_name, child, row.lower, row.upper, field_path, depth)
-            elif field.repeated:
-                validate_array(field.type_name, child, field.lower, field.upper, field_path, depth)
+            if field.min_items is not None:
+                validate_array(field, child, field_path, depth)
             else:
                 validate_value(field.type_name, child, field_path, depth + 1, field.nullable)
 
@@ -1007,10 +1125,8 @@ def validate_values(model, root, values):
             except SchemaError as exc:
                 raise SchemaError("enum", exc.path, exc.message) from exc
     for entry in values:
-        if isinstance(entry, CollectionValue):
-            if entry.value is None and entry.nullable:
-                continue
-            validate_array(entry.item_type, entry.value, entry.lower, entry.upper, entry.path, 0)
+        if entry.items is not None:
+            validate_array(entry.items, entry.value, entry.path, 0)
         else:
             validate_value(entry.type_name, entry.value, entry.path, nullable=entry.nullable)
 
