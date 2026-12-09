@@ -1,250 +1,312 @@
-<meta charset="UTF-8">
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<div id="asyncapi-schema-viewer" class="aav-shell" lang="ru" aria-live="polite"></div>
+﻿<!-- Вставьте этот фрагмент целиком в HTML-макрос Confluence на странице с вложением asyncapi.yaml. -->
+<div id="asyncapi-schema-viewer" class="aav-shell" lang="ru"></div>
 
 <style>
   .aav-shell {
-    --aav-blue: #0c66e4;
-    --aav-blue-soft: #e9f2ff;
-    --aav-border: #dfe1e6;
-    --aav-text: #172b4d;
-    --aav-muted: #626f86;
-    --aav-bg: #ffffff;
-    --aav-subtle: #f7f8f9;
-    color: var(--aav-text);
-    background: var(--aav-bg);
+    --ink: #172f46; --muted: #52697c; --line: #d7e1e9; --soft: #f3f7fa;
+    --accent: #006a70; --tint: #e6f4f2; --hero-bg: #f4f5f6; --paper: white;
+    color: var(--ink); background: var(--paper); min-width: 0; color-scheme: light;
     font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    min-width: 0;
+    border: 1px solid var(--line); border-radius: 12px; container-type: inline-size;
   }
-
   .aav-shell *, .aav-shell *::before, .aav-shell *::after { box-sizing: border-box; }
-  .aav-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--aav-border); border-radius: 8px 8px 0 0; }
-  .aav-titlebar h1 { margin: 0; font-size: 20px; line-height: 1.25; }
-  .aav-toolbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 12px 16px; background: rgba(255,255,255,.97); border: 1px solid var(--aav-border); border-top: 0; box-shadow: 0 2px 4px rgba(9,30,66,.08); }
-  .aav-field { display: grid; gap: 4px; min-width: 220px; flex: 1 1 280px; }
-  .aav-topic-field { min-width: 300px; flex: 1.5 1 420px; }
-  .aav-field label { color: var(--aav-muted); font-size: 12px; font-weight: 600; }
-  .aav-field select, .aav-field input { width: 100%; min-height: 40px; padding: 8px 11px; color: var(--aav-text); background: white; border: 1px solid #8590a2; border-radius: 4px; font: inherit; }
-  .aav-field input:focus, .aav-field select:focus, .aav-button:focus-visible, .aav-status-filter-button:focus-visible, .aav-link:focus-visible, summary:focus-visible { outline: 2px solid var(--aav-blue); outline-offset: 2px; }
-  .aav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .aav-button { min-height: 40px; padding: 9px 16px; color: #0c66e4; background: #f1f2f4; border: 0; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 650; }
-  .aav-button:hover { background: #dcdfe4; }
-  .aav-status-filter { min-height: 40px; display: inline-flex; align-items: stretch; border: 1px solid var(--aav-border); border-radius: 5px; overflow: hidden; }
-  .aav-status-filter-button { padding: 8px 11px; color: var(--aav-text); background: #f1f2f4; border: 0; border-right: 1px solid var(--aav-border); cursor: pointer; font: inherit; font-weight: 650; }
-  .aav-status-filter-button:hover { background: #dcdfe4; }
-  .aav-status-filter[data-active="true"] { border-color: var(--aav-blue); box-shadow: 0 0 0 1px var(--aav-blue); }
-  .aav-status-filter[data-active="true"] .aav-status-filter-button { color: white; background: var(--aav-blue); }
-  .aav-status-filter[data-active="true"] .aav-status-filter-button:hover { background: #0055cc; }
-  .aav-status-filter-value { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 78px; padding: 7px 9px; color: var(--aav-muted); background: white; cursor: pointer; font-size: 12px; font-weight: 650; }
-  .aav-status-filter[data-active="false"] .aav-status-filter-value { opacity: .62; }
-  .aav-status-filter-checkbox { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; }
-  .aav-status-filter-switch { position: relative; flex: 0 0 auto; width: 34px; height: 20px; background: #b7c0cd; border-radius: 999px; transition: background .15s ease; }
-  .aav-status-filter-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: white; border-radius: 50%; box-shadow: 0 1px 2px rgba(9,30,66,.3); transition: transform .15s ease; }
-  .aav-status-filter-checkbox:checked + .aav-status-filter-switch { background: #22a06b; }
-  .aav-status-filter[data-active="true"] .aav-status-filter-checkbox:not(:checked) + .aav-status-filter-switch { background: #f15b50; }
-  .aav-status-filter-checkbox:checked + .aav-status-filter-switch::after { transform: translateX(14px); }
-  .aav-status-filter-checkbox:focus-visible + .aav-status-filter-switch { outline: 2px solid var(--aav-blue); outline-offset: 2px; }
-  .aav-button-primary { color: white; background: var(--aav-blue); }
-  .aav-button-primary:hover { background: #0055cc; }
-  .aav-button:disabled { cursor: not-allowed; opacity: .55; }
-  .aav-content { border: 1px solid var(--aav-border); border-top: 0; border-radius: 0 0 8px 8px; }
-  .aav-topic-header { padding: 18px 20px; border-bottom: 1px solid var(--aav-border); }
-  .aav-topic-header h2 { margin: 0 0 4px; font-size: 22px; }
-  .aav-context { color: var(--aav-muted); overflow-wrap: anywhere; }
-  .aav-description { margin: 9px 0 0; white-space: pre-wrap; }
-  .aav-tree { padding: 8px 12px 20px; }
-  .aav-message { margin-top: 10px; border: 1px solid var(--aav-border); border-radius: 6px; }
-  .aav-topic-payload-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; color: var(--aav-muted); }
-  .aav-topic-payload-title { color: var(--aav-text); font-weight: 650; }
-  .aav-message-body { padding: 0; }
-  .aav-table-wrap { width: 100%; overflow-x: auto; }
-  .aav-fields-table { width: 100%; min-width: max-content; border-collapse: collapse; }
-  .aav-fields-table th { padding: 8px 9px; color: var(--aav-muted); background: #f7f8f9; border-bottom: 2px solid var(--aav-border); border-right: 1px solid var(--aav-border); font-size: 11px; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: bottom; }
-  .aav-fields-table td { padding: 7px 9px; border-bottom: 1px solid #ebecf0; border-right: 1px solid #ebecf0; overflow-wrap: anywhere; vertical-align: top; }
-  .aav-fields-table th:last-child, .aav-fields-table td:last-child { border-right: 0; }
-  .aav-fields-table tbody tr:hover { background: var(--aav-subtle); }
-  .aav-fields-table .aav-col-property { min-width: 270px; }
-  .aav-fields-table .aav-col-description { width: 300px; }
-  .aav-fields-table .aav-col-type { width: 110px; }
-  .aav-fields-table .aav-col-formatEnum { min-width: 230px; }
-  .aav-fields-table .aav-col-topics { width: 220px; }
-  .aav-fields-table .aav-col-minMax { min-width: 190px; }
-  .aav-fields-table .aav-col-value { min-width: 130px; }
-  .aav-columns { position: relative; align-self: end; }
-  .aav-columns > summary { display: flex; align-items: center; min-height: 40px; padding: 9px 16px; list-style: none; }
-  .aav-columns > summary::-webkit-details-marker { display: none; }
-  .aav-columns-list { position: absolute; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(2, max-content); gap: 4px 16px; max-height: 360px; padding: 12px; overflow: auto; background: white; border: 1px solid var(--aav-border); border-radius: 5px; box-shadow: 0 4px 12px rgba(9,30,66,.2); }
-  .aav-columns-list label { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
-  .aav-columns-reset { grid-column: 1 / -1; justify-self: start; }
-  .aav-field-main { display: flex; align-items: flex-start; min-width: 0; }
-  .aav-field-indent { display: inline-block; flex: 0 0 auto; }
-  .aav-field-label { min-width: 0; }
-  .aav-field-code { font-weight: 500; }
-  .aav-field-title { display: block; margin-top: 2px; color: var(--aav-muted); font-size: 11px; line-height: 1.3; }
-  .aav-fields-table tbody .aav-field-row.aav-required > td { background: #fffbea; font-weight: 650; }
-  .aav-fields-table tbody .aav-field-row.aav-required .aav-field-code { font-weight: 650; }
-  .aav-fields-table tbody .aav-field-row.aav-deprecated > td { color: #6b778c; background: #fff4f3; text-decoration: line-through; }
-  .aav-fields-table tbody .aav-field-row.aav-required.aav-deprecated > td { background: linear-gradient(90deg, #fffbea, #fff4f3); }
-  .aav-fields-table tbody .aav-field-row.aav-required:hover > td { background: #fff0b3; }
-  .aav-fields-table tbody .aav-field-row.aav-deprecated:hover > td { background: #ffeceb; }
-  .aav-fields-table tbody .aav-field-row.aav-required.aav-deprecated:hover > td { background: linear-gradient(90deg, #fff0b3, #ffeceb); }
-  .aav-disclosure, .aav-disclosure-spacer { flex: 0 0 20px; width: 20px; height: 20px; margin: -1px 2px 0 0; padding: 0; }
-  .aav-disclosure { color: var(--aav-blue); background: transparent; border: 0; border-radius: 3px; cursor: pointer; }
-  .aav-disclosure::before { content: '▸'; }
-  .aav-disclosure[aria-expanded="true"]::before { content: '▾'; }
-  .aav-disclosure:hover { background: var(--aav-blue-soft); }
-  .aav-cell-list { display: grid; gap: 3px; }
-  .aav-cell-title { display: block; margin-bottom: 2px; font-weight: 650; }
-  .aav-cell-metadata { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-  .aav-cell-empty { color: #97a0af; }
-  .aav-node { margin: 4px 0; min-width: 0; }
-  details.aav-node > summary { cursor: pointer; }
-  .aav-node-line { display: grid; grid-template-columns: minmax(260px, 1.45fr) minmax(150px, .55fr) minmax(260px, 1fr); align-items: start; gap: 12px; min-width: 0; padding: 6px 8px; border-bottom: 1px solid #ebecf0; border-radius: 3px; }
-  .aav-node-line:hover { background: var(--aav-subtle); }
-  .aav-node-field, .aav-node-type { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; min-width: 0; }
-  .aav-node-info { min-width: 0; color: var(--aav-muted); overflow-wrap: anywhere; }
-  .aav-node-name { font-weight: 650; overflow-wrap: anywhere; }
-  .aav-node-title { color: var(--aav-muted); overflow-wrap: anywhere; }
-  .aav-node-title::before { content: "— "; }
-  .aav-children { margin-left: 12px; padding-left: 11px; border-left: 1px solid #b7c0cd; }
-  .aav-meta { margin: 0 7px 7px 25px; color: var(--aav-muted); overflow-wrap: anywhere; }
-  .aav-meta-row { margin-top: 3px; }
-  .aav-badge { display: inline-block; padding: 1px 6px; color: #44546f; background: #dcdfe4; border-radius: 999px; font-size: 11px; font-weight: 650; white-space: nowrap; }
-  .aav-badge-required { color: #7f5f01; background: #fff0b3; }
-  .aav-badge-deprecated { color: #ae2e24; background: #ffeceb; }
-  .aav-deprecated { opacity: .65; }
-  .aav-code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .aav-link { color: var(--aav-blue); text-decoration: none; }
-  .aav-link:hover { text-decoration: underline; }
-  .aav-details { margin: 5px 0; }
-  .aav-details > summary { color: var(--aav-blue); cursor: pointer; font-weight: 600; }
-  .aav-json { max-height: 320px; margin: 6px 0; padding: 8px; overflow: auto; color: var(--aav-text); background: var(--aav-subtle); border-radius: 4px; white-space: pre-wrap; }
-  .aav-enum-list { margin: 6px 0 4px; padding-left: 22px; }
-  .aav-state { padding: 24px 20px; border: 1px solid var(--aav-border); border-radius: 8px; background: white; }
-  .aav-error { color: #ae2e24; background: #fff7f7; border-color: #ffd5d2; }
-  .aav-warning { margin: 6px 7px; padding: 8px 10px; color: #7f5f01; background: #fff7d6; border-radius: 4px; }
-  .aav-empty { padding: 24px; color: var(--aav-muted); text-align: center; }
-  .aav-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-  @media (max-width: 800px) { .aav-titlebar { align-items: flex-start; } .aav-toolbar { position: static; } .aav-actions { width: 100%; } .aav-button { flex: 1 1 auto; } }
+  .aav-shell [hidden] { display: none !important; }
+  .aav-shell h1, .aav-shell h2, .aav-shell h3, .aav-shell p { margin: 0; color: inherit; }
+  .aav-shell button, .aav-shell input, .aav-shell select { font: inherit; color: inherit; }
+  .aav-shell button { cursor: pointer; }
+  .aav-shell button:disabled { opacity: .48; cursor: default; }
+  .aav-shell :is(button,input,select,summary,a,[tabindex]):focus-visible { outline: 3px solid #3095c0; outline-offset: 2px; }
+  .aav-icon { width: 17px; height: 17px; flex: none; vertical-align: middle; }
+  .aav-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+  .aav-hero, .aav-nav, .aav-summary, .aav-workbench { padding: 16px 22px; }
+  .aav-hero, .aav-actions, .aav-version-line, .aav-inline, .aav-legend, .aav-section-head, .aav-field-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .aav-hero { justify-content: space-between; gap: 14px; color: #2b333c; background: var(--hero-bg); border-bottom: 1px solid #dcdfe3; border-radius: 11px 11px 0 0; }
+  .aav-brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .aav-brand-mark { display: grid; place-items: center; flex: none; width: 42px; height: 42px; background: #e9ebee; border: 1px solid #c8cdd2; border-radius: 10px; color: #45505c; }
+  .aav-brand-mark .aav-icon { width: 25px; height: 25px; }
+  .aav-eyebrow { font-size: 10px; line-height: 1.4; font-weight: 720; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .aav-hero .aav-eyebrow { color: #525d68; }
+  .aav-hero .aav-page-title { font-size: clamp(18px, 2.4vw, 24px); font-weight: 650; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .aav-version { border: 1px solid #c8cdd2; padding: 1px 7px; border-radius: 5px; font-size: 12px; color: #525d68; }
+  .aav-btn, .aav-pick { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 11px; background: var(--paper); border: 1px solid #b8c9d4; border-radius: 6px; font-weight: 600; line-height: 1.25; }
+  .aav-btn:hover:enabled, .aav-pick:hover:enabled { color: var(--accent); background: var(--tint); border-color: #87b6b5; }
+  .aav-hero .aav-btn { border-color: #adb5bd; color: #35414d; background: transparent; }
+  .aav-hero .aav-global { background: var(--paper); }
+  .aav-hero .aav-btn:hover:enabled { border-color: #87939e; background: #e4e7ea; color: #222c35; }
+  .aav-nav { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; border-bottom: 1px solid var(--line); background: var(--soft); }
+  .aav-control { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .aav-control > label, .aav-control-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+  .aav-picker-field { flex: 1 1 280px; }
+  .aav-pick { width: 100%; justify-content: flex-start; min-height: 38px; text-align: left; }
+  .aav-pick > .aav-icon:first-child { color: var(--accent); }
+  .aav-pick > .aav-icon:last-child { margin-left: auto; }
+  .aav-pick > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .aav-input, .aav-select { width: 100%; min-width: 0; min-height: 36px; border: 1px solid #b8c9d4; border-radius: 6px; background: white; padding: 6px 9px; }
+  .aav-select { cursor: pointer; }
+  .aav-recipient-field { flex: 0 1 230px; }
+  .aav-recipient-field select { min-height: 38px; }
+  .aav-searchbox { position: relative; }
+  .aav-searchbox > .aav-icon { position: absolute; top: 50%; left: 10px; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+  .aav-searchbox .aav-input { padding-left: 35px; }
+  .aav-summary { border-bottom: 1px solid var(--line); }
+  .aav-summary .aav-topic-title { font-size: 23px; line-height: 1.24; font-weight: 650; letter-spacing: -.025em; overflow-wrap: anywhere; margin: 3px 0 6px; }
+  .aav-inline { color: var(--muted); font-size: 13px; gap: 5px 9px; }
+  .aav-chip { padding: 2px 7px; font-size: 12px; color: #225d5d; background: var(--tint); border-radius: 5px; overflow-wrap: anywhere; }
+  .aav-summary .aav-description { margin-top: 7px; }
+  .aav-description { white-space: pre-line; overflow-wrap: anywhere; }
+  .aav-workbench { padding-bottom: 12px; }
+  .aav-section-head { justify-content: space-between; margin-bottom: 12px; gap: 7px 12px; }
+  .aav-section-head .aav-section-title, .aav-message-title { font-size: 17px; font-weight: 650; margin: 0; }
+  .aav-section-head .aav-btn { font-size: 13px; min-height: 32px; }
+  .aav-filters { display: grid; grid-template-columns: minmax(150px, 2fr) repeat(3,minmax(100px,1fr)) auto; gap: 8px 12px; align-items: end; }
+  .aav-reset { color: var(--accent) !important; background: none; border: 0; min-height: 36px; font-weight: 600; }
+  .aav-result-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 16px; margin: 11px 0 0; color: var(--muted); font-size: 12px; }
+  .aav-legend { gap: 5px 13px; }
+  .aav-flag { display: inline-block; font: 600 10px/1.5 -apple-system, "Segoe UI", sans-serif; padding: 0 5px; border-radius: 4px; white-space: nowrap; vertical-align: middle; }
+  .aav-req { color: #854d08; font-size: 16px; font-weight: 750; line-height: .9; }
+  .aav-null { background: #eeeafa; color: #5b4088; }
+  .aav-old { background: #ffebe5; color: #923d27; }
+  .aav-message-title { padding: 10px 22px; border-top: 1px solid var(--line); }
+  .aav-message-info { padding: 0 22px 10px; }
+  .aav-table-wrap { width: 100%; max-height: 72vh; overflow: auto; }
+  .aav-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+  .aav-table th, .aav-table td { padding: 8px 10px; text-align: left; overflow-wrap: anywhere; border: 0; border-bottom: 1px solid #e3eaf0; vertical-align: top; }
+  .aav-table th { position: sticky; top: 0; z-index: 1; color: #4a6275; background: #eef4f7; border-top: 1px solid var(--line); font-size: 12px; font-weight: 650; }
+  .aav-table th:first-child, .aav-table td:first-child { padding-left: 15px; }
+  .aav-table tbody tr:hover { background: #f6f9fa; }
+  .aav-table tr.aav-required > td:first-child { box-shadow: inset 3px 0 #d9a451; }
+  .aav-table tr.aav-target { background: #e2f2ef; }
+  .aav-table tr.aav-target > td:first-child { box-shadow: inset 3px 0 var(--accent); }
+  .aav-field-main { display: flex; align-items: flex-start; min-width: 0; padding-left: min(calc(var(--depth) * 11px), 25%); }
+  .aav-field-main > div { min-width: 0; }
+  .aav-field-name { gap: 2px 5px; }
+  .aav-field-code { font-weight: 600; }
+  .aav-deprecated .aav-field-code { text-decoration: line-through; }
+  .aav-subtitle { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .aav-context-row .aav-field-code { color: var(--muted); font-weight: 450; }
+  .aav-disclosure, .aav-spacer { flex: 0 0 19px; width: 19px; height: 20px; margin-right: 3px; }
+  .aav-disclosure { display: grid; place-items: center; background: transparent; border: 0; padding: 0; color: var(--accent) !important; border-radius: 3px; }
+  .aav-disclosure:hover { background: var(--tint); }
+  .aav-disclosure .aav-icon { width: 14px; height: 14px; transform: rotate(-90deg); }
+  .aav-disclosure[aria-expanded=true] .aav-icon { transform: none; }
+  .aav-type { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #285d78; }
+  .aav-link, .aav-details > summary { color: var(--accent); }
+  .aav-link { text-decoration: underline; text-underline-offset: 2px; }
+  .aav-details { margin: 4px 0; }
+  .aav-details > summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+  .aav-list { display: grid; gap: 3px; }
+  .aav-related { display: grid; gap: 2px; min-width: 0; }
+  .aav-related + .aav-related { margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--line); }
+  .aav-related .aav-code { font-size: 12px; }
+  .aav-related .aav-subtitle { margin: 0; }
+  .aav-json { margin: 4px 0; max-height: 220px; overflow: auto; background: var(--soft); padding: 7px; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .aav-dash { color: #8596a3; }
+  .aav-state, .aav-empty { padding: 23px; text-align: center; color: var(--muted); }
+  .aav-warning, .aav-error { color: #8c3d20; background: #fff3e7; padding: 7px 11px; border-radius: 4px; }
+  .aav-dialog { width: min(620px, calc(100vw - 24px)); max-height: min(80vh, 690px); padding: 0; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 70px #112c4250; }
+  .aav-dialog[open] { display: flex; flex-direction: column; }
+  .aav-dialog::backdrop { background: rgb(18 40 56 / 40%); }
+  .aav-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px 6px; }
+  .aav-dialog-head h2 { font-size: 19px; font-weight: 650; }
+  .aav-dialog-controls { padding: 4px 18px 12px; border-bottom: 1px solid var(--line); }
+  .aav-dialog .aav-searchbox input { min-height: 40px; }
+  .aav-dialog-hint { color: var(--muted); font-size: 12px; margin-top: 7px; }
+  .aav-results { overflow-y: auto; overscroll-behavior: contain; padding: 5px 8px 10px; }
+  .aav-result { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; background: white; border: 1px solid transparent; border-radius: 6px; }
+  .aav-result:hover, .aav-result:focus-visible { background: var(--soft); }
+  .aav-result[aria-current=true] { border-color: #a8cfca; background: var(--tint); }
+  .aav-result > .aav-icon { color: var(--accent); }
+  .aav-result-copy { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+  .aav-result-copy small { color: var(--muted); font-size: 12px; }
+  .aav-result-group { padding: 9px 10px 2px; font-size: 12px; font-weight: 650; color: var(--muted); overflow-wrap: anywhere; }
+  .aav-dialog-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--line); }
+  .aav-column-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }
+  .aav-column-options label { display: flex; align-items: center; gap: 6px; padding: 5px; cursor: pointer; }
+  .aav-column-options input { accent-color: var(--accent); }
+  .aav-dialog.aav-export { width: min(760px, calc(100vw - 24px)); max-height: min(88vh, 830px); }
+  .aav-export-body { overflow: auto; padding: 6px 18px 14px; min-height: 0; }
+  .aav-export-body > * + * { margin-top: 12px; }
+  .aav-export-note, .aav-export-count { color: var(--muted); font-size: 12px; }
+  .aav-export-group { border: 1px solid var(--line); border-radius: 6px; background: white; }
+  .aav-export-group > summary { cursor: pointer; padding: 9px 12px; background: var(--soft); border-radius: 5px; font-weight: 650; }
+  .aav-export-group > div { padding: 9px 12px; }
+  .aav-export-modes, .aav-recipient-picks { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .aav-export-modes legend, .aav-recipient-picks legend { padding: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
+  .aav-mode-tabs { display: inline-flex; gap: 2px; padding: 2px; max-width: 100%; background: var(--soft); border: 1px solid var(--line); border-radius: 7px; }
+  .aav-mode-tabs label { position: relative; display: inline-flex; min-width: 0; cursor: pointer; }
+  .aav-mode-tabs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .aav-mode-tabs span { display: inline-flex; align-items: center; padding: 4px 11px; min-height: 30px; border-radius: 4px; font-weight: 600; }
+  .aav-mode-tabs input:checked + span { background: var(--accent); color: white; }
+  .aav-mode-tabs input:focus-visible + span { outline: 2px solid #3095c0; outline-offset: 1px; }
+  .aav-export-scope, .aav-export-settings { display: grid; gap: 7px; }
+  .aav-export-scope:empty, .aav-export-settings:empty { display: none; }
+  .aav-pick-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 126px; overflow: auto; padding: 3px; }
+  .aav-shell .aav-pick-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; min-height: 28px; font-size: 12px; line-height: 1.25; border: 1px solid var(--line); border-radius: 14px; background: white; overflow-wrap: anywhere; }
+  .aav-pick-chip[aria-pressed=true] { border-color: #79aca6; color: #155756; background: var(--tint); font-weight: 650; }
+  .aav-pick-chip .aav-icon { width: 14px; height: 14px; }
+  .aav-pick-chip[aria-pressed=false] .aav-icon { visibility: hidden; }
+  .aav-export-tools, .aav-check-meta { display: flex; align-items: center; gap: 5px; }
+  .aav-export-tools .aav-searchbox { flex: 1; min-width: 0; }
+  .aav-export-tools .aav-searchbox input { min-height: 32px; }
+  .aav-shell .aav-bulk { flex: 0 0 32px; width: 32px; height: 32px; min-height: 0; padding: 0; }
+  .aav-export-tools .aav-btn:disabled { opacity: .38; }
+  .aav-check-meta { flex-wrap: wrap; justify-content: space-between; min-height: 20px; margin-top: 4px; }
+  .aav-check-preset { display: inline-flex; align-items: center; gap: 5px; }
+  .aav-shell .aav-check-preset select { width: auto; max-width: 100%; min-height: 28px; padding: 2px 4px; font-size: 12px; }
+  .aav-export-items { max-height: 185px; overflow: auto; overscroll-behavior: contain; margin-top: 6px; }
+  .aav-export-items label { display: flex; gap: 7px; align-items: baseline; padding: 4px; cursor: pointer; overflow-wrap: anywhere; }
+  .aav-export-items label:hover { background: var(--soft); }
+  .aav-export-body input[type=checkbox] { accent-color: var(--accent); }
+  .aav-export-items small { display: block; color: var(--muted); }
+  .aav-export-foot { flex-shrink: 0; flex-wrap: wrap; }
+  .aav-btn.aav-save { color: white; background: var(--accent); border-color: var(--accent); }
+  .aav-export-preview { overflow: auto; max-height: 150px; }
+  .aav-export-preview table { border-collapse: collapse; font-size: 12px; }
+  .aav-export-preview :is(th,td) { min-width: 80px; max-width: 200px; padding: 4px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .aav-export-preview th { background: var(--soft); }
+  @media (pointer: coarse) {
+    .aav-shell .aav-bulk { flex-basis: 40px; width: 40px; height: 40px; }
+    .aav-shell .aav-pick-chip, .aav-mode-tabs span { min-height: 36px; }
+  }
+  @container (max-width: 720px) {
+    .aav-hero, .aav-nav, .aav-summary, .aav-workbench { padding: 12px; }
+    .aav-hero { gap: 9px; }
+    .aav-nav { gap: 8px; }
+    .aav-picker-field { flex: 2 1 180px; }
+    .aav-recipient-field { flex: 1 1 140px; }
+    .aav-filters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+    .aav-filters .aav-search-field { grid-column: 1 / 3; }
+    .aav-reset { grid-row: 1; grid-column: 3; }
+    .aav-section-head { align-items: flex-start; }
+  }
+  @container (max-width: 420px) {
+    .aav-select { font-size: 12px !important; }
+    .aav-brand-mark { width: 32px; height: 32px; }
+    .aav-actions { gap: 5px; }
+    .aav-section-head .aav-btn { padding-inline: 7px; }
+  }
 </style>
 
 <script>
 (function () {
   'use strict';
 
-  const PAGE_ID = '1';
+  const PAGE_ID = ''; // При необходимости укажите ID страницы с вложением вручную.
   const ATTACHMENT_NAME = 'asyncapi.yaml';
-  const SEARCH_DEBOUNCE_MS = 200;
   const MAX_SCHEMA_DEPTH = 80;
-  const MIN_MAX_KEYS = ['minItems', 'maxItems', 'minimum', 'maximum', 'minLength', 'maxLength'];
+  const MIN_MAX_KEYS = ['minItems', 'maxItems', 'minLength', 'maxLength', 'minimum', 'maximum'];
+  // Последнее число задаёт относительную ширину столбца.
   const TABLE_COLUMNS = [
-    ['property', 'Property / Title'], ['description', 'Description'],
-    ['required', 'Required'], ['deprecated', 'Deprecated'], ['type', 'Type'],
-    ['formatEnum', 'Format / Enum'], ['format', 'Format'], ['ref', '$ref'], ['allOf', 'allOf'],
-    ['enum', 'enum'], ['enumNames', 'x-enumNames'], ['topics', 'x-topics'],
-    ['minMax', 'Min / Max'],
-    ['minItems', 'minItems'], ['maxItems', 'maxItems'],
-    ['minLength', 'minLength'], ['maxLength', 'maxLength'],
-    ['minimum', 'minimum'], ['maximum', 'maximum'], ['default', 'default']
+    ['property', 'Поле', 215], ['description', 'Описание', 272],
+    ['required', 'Обязательный ключ', 98], ['nullable', 'Допускает null', 90],
+    ['deprecated', 'Устарело', 82], ['type', 'Тип', 78],
+    ['formatEnum', 'Формат / значения', 127], ['format', 'Формат', 90],
+    ['ref', 'Ссылка на схему', 140], ['allOf', 'Базовые схемы', 140],
+    ['enum', 'Перечисление', 134], ['enumNames', 'Подписи значений', 136],
+    ['topics', 'Связанные топики', 175], ['recipients', 'Получатели топика', 128], ['minMax', 'Ограничения', 105],
+    ['minItems', 'Мин. элементов', 86], ['maxItems', 'Макс. элементов', 86],
+    ['minLength', 'Мин. длина', 82], ['maxLength', 'Макс. длина', 82],
+    ['minimum', 'Минимум', 84], ['maximum', 'Максимум', 84], ['default', 'По умолчанию', 100]
   ];
-  const DEFAULT_TABLE_COLUMNS = [
-    'property', 'description', 'type', 'formatEnum', 'topics', 'minMax'
-  ];
-
-  function selectedTableColumns() {
-    return TABLE_COLUMNS.filter(function (column) { return state.tableColumns.has(column[0]); });
-  }
-
+  const DEFAULT_TABLE_COLUMNS = ['property', 'description', 'type', 'formatEnum', 'topics', 'minMax'];
+  const columnLabels = new Map(TABLE_COLUMNS.map(([key, label]) => [key, label]));
   const root = document.getElementById('asyncapi-schema-viewer');
   const state = {
-    document: null,
-    topic: null,
-    query: '',
-    requiredFilter: 'all',
-    deprecatedFilter: 'all',
-    tableColumns: new Set(DEFAULT_TABLE_COLUMNS),
-    elements: {},
-    hashListenerInstalled: false
+    model: null, entry: null, recipient: '', query: '', required: '', nullable: '', deprecated: '',
+    columns: new Set(DEFAULT_TABLE_COLUMNS), expanded: new Set(), target: null
   };
-
+  const ui = {};
+  const icons = {
+    layers: ['M12 3 2 8l10 5 10-5-10-5Z', 'm2 12 10 5 10-5', 'm2 16 10 5 10-5'],
+    search: ['M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z', 'm15.5 15.5 5 5'],
+    download: ['M12 3v12m-5-5 5 5 5-5', 'M4 16v4h16v-4'],
+    list: ['M8 6h13M8 12h13M8 18h13', 'M3 6h.1M3 12h.1M3 18h.1'],
+    down: ['m5 9 7 7 7-7'], expand: ['m7 8 5-5 5 5', 'm7 16 5 5 5-5'],
+    collapse: ['m7 3 5 5 5-5', 'm7 21 5-5 5 5'],
+    columns: ['M3 4h18v16H3z', 'M9 4v16m6-16v16'], close: ['m6 6 12 12M18 6 6 18'],
+    field: ['M5 4v11h14', 'm15 11 4 4-4 4'], check: ['m4 12 5 5L20 6'],
+    selectAll: ['M6 3h15v15H6z','M3 7v14h14','m9 10 3 3 6-7'],
+    deselectAll: ['M6 3h15v15H6z','M3 7v14h14','M10 10.5h7']
+  };
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    Object.entries({class:'aav-icon', viewBox:'0 0 24 24', fill:'none', stroke:'currentColor',
+      'stroke-width':1.7, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true'}).forEach(([k,v]) => svg.setAttribute(k,v));
+    icons[name].forEach(d => { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', d); svg.append(p); });
+    return svg;
+  }
   function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = String(text);
-    return node;
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = text;
+    return el;
+  }
+  function button(label, symbol, action, className = '') {
+    const b = element('button', 'aav-btn ' + className); b.type = 'button';
+    if (symbol) b.append(icon(symbol));
+    b.append(label); b.addEventListener('click', action); return b;
+  }
+  function hasOwn(value, key) { return Object.prototype.hasOwnProperty.call(value || {}, key); }
+  function stringify(value, pretty = false) {
+    return typeof value === 'string' ? value : value === undefined ? '' : JSON.stringify(value, null, pretty ? 2 : 0);
+  }
+  function renderState(message, error) {
+    const box = element('div', 'aav-state' + (error ? ' aav-error' : ''), message);
+    box.setAttribute('role', error ? 'alert' : 'status'); root.replaceChildren(box);
   }
 
-  function append(parent) {
-    for (let i = 1; i < arguments.length; i += 1) {
-      const child = arguments[i];
-      if (child !== null && child !== undefined) parent.appendChild(child);
+
+  function pageContext(view) {
+    const doc = view.document, url = new URL(view.location.href), ajs = view.AJS;
+    const meta = name => doc.querySelector('meta[name="' + name + '"]')?.content;
+    const pageId = ajs?.params?.pageId || meta('ajs-page-id') || ajs?.Meta?.get?.('page-id') ||
+      url.searchParams.get('pageId') || url.pathname.match(/\/pages\/(\d+)(?:\/|$)/)?.[1];
+    const prefix = ajs?.contextPath?.() ?? meta('ajs-context-path') ??
+      url.pathname.match(/^(.*?)\/(?:spaces|display|pages)\//)?.[1] ?? '';
+    return {view, pageId, prefix:prefix.replace(/\/$/, ''), isConfluence:!!(ajs || pageId || meta('ajs-context-path') !== undefined)};
+  }
+  function findHost() {
+    const own = pageContext(window);
+    if (!own.pageId && window.parent !== window) {
+      try { const parent = pageContext(window.parent); if (parent.pageId) return parent; }
+      catch (_) { /* В изолированном iframe контекст родителя недоступен. */ }
     }
-    return parent;
-  }
-
-  function hasOwn(value, key) {
-    return Object.prototype.hasOwnProperty.call(value || {}, key);
-  }
-
-  function stringify(value, pretty) {
-    if (typeof value === 'string') return value;
-    if (value === undefined) return '';
-    try { return JSON.stringify(value, null, pretty ? 2 : 0); }
-    catch (error) { return String(value); }
-  }
-
-  function renderState(message, isError) {
-    root.replaceChildren();
-    const box = element('div', 'aav-state' + (isError ? ' aav-error' : ''));
-    box.setAttribute('role', isError ? 'alert' : 'status');
-    box.textContent = message;
-    root.appendChild(box);
-  }
-
-  function contextPath() {
-    if (window.AJS && typeof window.AJS.contextPath === 'function') return window.AJS.contextPath();
-    const meta = document.querySelector('meta[name="ajs-context-path"]');
-    return meta ? meta.getAttribute('content') || '' : '';
-  }
-
-  function resolvePageId() {
-    if (PAGE_ID) return PAGE_ID;
-    if (window.AJS && window.AJS.params && window.AJS.params.pageId) return String(window.AJS.params.pageId);
-    const meta = document.querySelector('meta[name="ajs-page-id"]');
-    if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
-    const queryId = new URLSearchParams(window.location.search).get('pageId');
-    if (queryId) return queryId;
-    const pathMatch = window.location.pathname.match(/\/pages\/(\d+)(?:\/|$)/);
-    return pathMatch ? pathMatch[1] : '';
+    return own;
   }
 
   async function loadYaml() {
-    const pageId = resolvePageId();
-    if (!pageId) throw new Error('Не удалось определить pageId. Укажите PAGE_ID в конфигурации viewer.');
-    const url = contextPath() + '/download/attachments/' + encodeURIComponent(pageId) + '/' + encodeURIComponent(ATTACHMENT_NAME);
+    const pageId = PAGE_ID || state.host.pageId || (state.localPreview ? '1' : '');
+    if (!pageId) throw new Error('Не удалось определить pageId. Укажите PAGE_ID в настройках просмотрщика.');
+    const path = state.host.prefix + '/download/attachments/' + encodeURIComponent(pageId) + '/' + encodeURIComponent(ATTACHMENT_NAME);
+    const url = new URL(path, state.host.view.location.href);
     let response;
     try {
       response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
     } catch (error) {
-      throw new Error('Ошибка загрузки attachment: ' + error.message);
+      throw new Error('Не удалось загрузить вложение: ' + error.message);
     }
     if (!response.ok) {
-      if (response.status === 404) throw new Error('Attachment не найден: ' + ATTACHMENT_NAME);
-      throw new Error('HTTP error при загрузке attachment: ' + response.status + ' ' + response.statusText);
+      if (response.status === 404) throw new Error('Не найдено вложение: ' + ATTACHMENT_NAME);
+      throw new Error('Ошибка HTTP при загрузке вложения: ' + response.status + ' ' + response.statusText);
     }
-    return response.text();
+    return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(await response.arrayBuffer());
   }
 
   /* Самодостаточный parser используемого конструктором YAML-подмножества: block maps/sequences,
      flow collections, quoted/plain scalars и block scalars. Ошибки всегда содержат номер строки. */
-  function parseYaml(source) {
-    const lines = String(source || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n').map(function (raw, index) {
+  function parseYaml(source, layout) {
+    const bom = source.charCodeAt(0) === 0xfeff ? 1 : 0;
+    const lines = Array.from(source.slice(bom).matchAll(/([^\r\n]*)(\r\n|\r|\n|$)/g), function (match) {
+      const raw = match[1], start = bom + match.index;
+      return {raw, start, end:start + match[0].length};
+    }).map(function (line, index) {
+      const raw = line.raw;
       if (/^\s*\t/.test(raw) || /^ *[^ ]+\t/.test(raw)) throw yamlError(index + 1, 'табуляция в отступах не поддерживается');
       const indent = (raw.match(/^ */) || [''])[0].length;
-      return { raw: raw, text: raw.slice(indent), indent: indent, number: index + 1 };
+      return {...line, text:raw.slice(indent), indent, number:index + 1};
     });
 
-    function yamlError(line, message) { return new Error('YAML parse error, строка ' + line + ': ' + message); }
+    function yamlError(line, message) { return new Error('Ошибка разбора YAML, строка ' + line + ': ' + message); }
     function ignorable(line) { return !line || /^\s*(?:#.*)?$/.test(line.raw) || /^(?:---|\.\.\.)\s*(?:#.*)?$/.test(line.text); }
     function nextSignificant(index) { while (index < lines.length && ignorable(lines[index])) index += 1; return index; }
 
@@ -269,7 +331,8 @@
         else if (char === ':' && square === 0 && curly === 0 && (i === text.length - 1 || /\s/.test(text[i + 1]))) {
           const rawKey = text.slice(0, i).trim();
           if (!rawKey) throw yamlError(lineNumber, 'пустой ключ');
-          return [parseScalar(rawKey, lineNumber, true), text.slice(i + 1).trim()];
+          const right = text.slice(i + 1);
+          return [parseScalar(rawKey, lineNumber, true), stripComment(right).trim(), i + 1, i + 1 + right.length - right.trimStart().length];
         }
       }
       return null;
@@ -305,7 +368,7 @@
       catch (error) { throw yamlError(lineNumber, 'некорректная quoted string'); }
     }
 
-    function parseFlow(text, lineNumber) {
+    function parseFlow(text, lineNumber, offset) {
       let index = 0;
       function ws() { while (/\s/.test(text[index] || '')) index += 1; }
       function token(stoppers) {
@@ -339,14 +402,20 @@
           index += 1; return result;
         }
         if (text[index] === '{') {
-          index += 1; const result = {}; ws();
+          const open = index++; const result = Object.create(null), entries = new Map(); ws();
           while (text[index] !== '}') {
-            const key = token(':'); ws();
+            const start = index, key = String(token(':')); ws();
             if (text[index] !== ':') throw yamlError(lineNumber, 'ожидалось : в flow map');
-            index += 1; result[String(key)] = value(); ws();
+            if (hasOwn(result,key)) throw yamlError(lineNumber, 'повторный ключ ' + key);
+            index += 1; ws(); const valueStart = index;
+            result[key] = value();
+            const end = index - (text.slice(valueStart, index).match(/\s*$/)[0].length);
+            entries.set(key, {start:offset+start, end:offset+end, valueStart:offset+valueStart, valueEnd:offset+end});
+            ws();
             if (text[index] === ',') { index += 1; ws(); continue; }
             if (text[index] !== '}') throw yamlError(lineNumber, 'ожидались , или }');
           }
+          if (layout) layout.set(result, {flow:true, open:offset+open, close:offset+index, entries});
           index += 1; return result;
         }
         return token(',]}');
@@ -356,10 +425,10 @@
       return result;
     }
 
-    function parseScalar(raw, lineNumber, isKey) {
+    function parseScalar(raw, lineNumber, isKey, offset = 0) {
       const text = stripComment(String(raw).trim());
       if (!text) return isKey ? '' : null;
-      if (text[0] === '[' || text[0] === '{') return parseFlow(text, lineNumber);
+      if (text[0] === '[' || text[0] === '{') return parseFlow(text, lineNumber, offset);
       if (text[0] === '"' || text[0] === "'") return parseQuoted(text, lineNumber);
       if (/^(?:null|~)$/i.test(text)) return null;
       if (/^(?:true|false)$/i.test(text)) return text.toLowerCase() === 'true';
@@ -368,87 +437,110 @@
       return text;
     }
 
+    const blockMarker = /^[|>](?:[1-9][+-]?|[+-][1-9]?)?$/;
     function blockScalar(start, parentIndent, marker) {
-      let index = start; const parts = []; let contentIndent = null;
+      let index=start, contentIndent=null;
+      const step=marker.match(/[1-9]/); if (step) contentIndent=parentIndent+Number(step[0]);
       while (index < lines.length) {
         const line = lines[index];
-        if (line.raw.trim() && line.indent <= parentIndent) break;
-        if (!line.raw.trim()) { parts.push(''); index += 1; continue; }
-        if (contentIndent === null) contentIndent = line.indent;
-        parts.push(line.raw.slice(Math.min(contentIndent, line.raw.length)));
-        index += 1;
+        if (line.end===line.start || (line.raw.trim() && (line.indent<=parentIndent || (contentIndent!==null && line.indent<contentIndent)))) break;
+        if (contentIndent===null && line.raw.trim()) contentIndent=line.indent;
+        index++;
       }
-      let value = marker[0] === '>' ? parts.join('\n').replace(/([^\n])\n(?=[^\n])/g, '$1 ') : parts.join('\n');
-      if (!/-$/.test(marker)) value += '\n';
-      return { value: value, index: index };
+      const parts=[], indent=contentIndent??(parentIndent+1);
+      for (let i=start;i<index;i++) parts.push(lines[i].raw.slice(indent));
+      let value='', pos=0;
+      while (pos<parts.length) {
+        const part=parts[pos]; value+=part;
+        if (lines[start+pos].end-lines[start+pos].start===lines[start+pos].raw.length) break;
+        if (marker[0]==='>' && part && !/^\s/.test(part)) {
+          let next=pos+1; while (next<parts.length && parts[next]==='') next++;
+          if (next<parts.length && !/^\s/.test(parts[next])) {
+            value+=next===pos+1?' ':'\n'.repeat(next-pos-1); pos=next; continue;
+          }
+        }
+        value+='\n'; pos++;
+      }
+      if (!marker.includes('+')) value=value.replace(/\n+$/,marker.includes('-')||!parts.some(Boolean)?'':'\n');
+      return {value,index};
     }
 
     function parseMap(start, indent) {
-      const result = {}; let index = start;
+      const result = Object.create(null), entries = new Map();
+      if (layout) layout.set(result, {flow:false, entries});
+      let index = start, end = start;
       while (true) {
         index = nextSignificant(index);
-        if (index >= lines.length || lines[index].indent < indent || /^-\s*(?:#.*)?$|^-\s+/.test(lines[index].text)) break;
         const line = lines[index];
+        if (!line || line.indent < indent || /^-(?:\s|$)/.test(line.text)) break;
         if (line.indent > indent) throw yamlError(line.number, 'неожиданный отступ');
         const pair = splitPair(line.text, line.number);
-        if (!pair) throw yamlError(line.number, 'ожидалась пара key: value');
-        const key = String(pair[0]);
-        if (/^[|>][+-]?$/.test(pair[1])) {
-          const parsedBlock = blockScalar(index + 1, indent, pair[1]);
-          result[key] = parsedBlock.value; index = parsedBlock.index; continue;
+        if (!pair) throw yamlError(line.number, 'ожидалась пара ключ — значение');
+        const key = String(pair[0]), token = pair[1], colonEnd = line.start + indent + pair[2];
+        if (hasOwn(result, key)) throw yamlError(line.number, 'повторный ключ ' + key);
+        let first = index;
+        // Промежуток перед очередным ключом остаётся вместе с этим ключом.
+        while (first > end && (!lines[first-1].raw.trim() ||
+          (lines[first-1].indent === indent && /^#/.test(lines[first-1].text)))) first--;
+        let valueStart = line.start + indent + pair[3], valueEnd = valueStart + token.length;
+        index++; end = index;
+        if (blockMarker.test(token)) {
+          const block = blockScalar(index, indent, token);
+          result[key] = block.value; index = end = block.index;
+        } else if (token) {
+          result[key] = parseScalar(token, line.number, false, valueStart);
+        } else {
+          const childIndex = nextSignificant(index), next = lines[childIndex];
+          if (next && (next.indent > indent || (next.indent === indent && /^-(?:\s|$)/.test(next.text)))) {
+            const child = parseNode(childIndex, next.indent);
+            result[key] = child.value; index = child.index; end = child.end;
+            valueStart = next.start; valueEnd = lines[end-1].end;
+            const meta = layout?.get(child.value);
+            if (meta && !meta.flow) meta.emptyAt = colonEnd;
+          } else result[key] = null;
         }
-        if (pair[1] !== '') { result[key] = parseScalar(pair[1], line.number); index += 1; continue; }
-        const childIndex = nextSignificant(index + 1);
-        if (childIndex < lines.length && lines[childIndex].indent > indent) {
-          const child = parseNode(childIndex, lines[childIndex].indent);
-          result[key] = child.value; index = child.index;
-        } else { result[key] = null; index += 1; }
+        if (layout) entries.set(key, {start:lines[first].start, end:lines[end-1].end, valueStart, valueEnd});
       }
-      return { value: result, index: index };
+      return {value:result, index, end};
     }
 
     function parseSequence(start, indent) {
-      const result = []; let index = start;
+      const result = []; let index = start, end = start;
       while (true) {
         index = nextSignificant(index);
-        if (index >= lines.length || lines[index].indent !== indent || !/^-(?:\s|$)/.test(lines[index].text)) break;
-        const line = lines[index]; const rest = line.text.replace(/^-\s*/, '');
-        if (!rest || /^#/.test(rest)) {
-          const childIndex = nextSignificant(index + 1);
-          if (childIndex < lines.length && lines[childIndex].indent > indent) {
-            const child = parseNode(childIndex, lines[childIndex].indent); result.push(child.value); index = child.index;
-          } else { result.push(null); index += 1; }
-          continue;
+        const line = lines[index];
+        if (!line || line.indent !== indent || !/^-(?:\s|$)/.test(line.text)) break;
+        const prefix = line.text.match(/^-\s*/)[0].length;
+        const rest = line.text.slice(prefix), childIndent = indent + prefix;
+        if (!rest || rest[0] === '#') {
+          const childIndex = nextSignificant(index+1);
+          if (lines[childIndex]?.indent > indent) {
+            const child = parseNode(childIndex, lines[childIndex].indent);
+            result.push(child.value); index = child.index; end = child.end;
+          } else { result.push(null); index++; end = index; }
+        } else if (blockMarker.test(stripComment(rest))) {
+          const block=blockScalar(index+1,indent,stripComment(rest));
+          result.push(block.value); index=end=block.index;
+        } else if (splitPair(rest, line.number)) {
+          // Первая пара может начинаться сразу после дефиса. Координаты остаются координатами исходника.
+          lines[index] = {...line, indent:childIndent, text:rest};
+          const child = parseMap(index, childIndent); lines[index] = line;
+          result.push(child.value); index = child.index; end = child.end;
+        } else {
+          result.push(parseScalar(rest, line.number, false, line.start + childIndent)); index++; end = index;
         }
-        const pair = splitPair(rest, line.number);
-        if (!pair) { result.push(parseScalar(rest, line.number)); index += 1; continue; }
-        const item = {}; const key = String(pair[0]);
-        if (pair[1] !== '') { item[key] = parseScalar(pair[1], line.number); index += 1; }
-        else {
-          const childIndex = nextSignificant(index + 1);
-          if (childIndex < lines.length && lines[childIndex].indent > indent + 1) {
-            const child = parseNode(childIndex, lines[childIndex].indent); item[key] = child.value; index = child.index;
-          } else { item[key] = null; index += 1; }
-        }
-        const continuation = nextSignificant(index);
-        if (continuation < lines.length && lines[continuation].indent > indent) {
-          const extra = parseMap(continuation, lines[continuation].indent);
-          Object.keys(extra.value).forEach(function (extraKey) { item[extraKey] = extra.value[extraKey]; });
-          index = extra.index;
-        }
-        result.push(item);
       }
-      return { value: result, index: index };
+      return {value:result, index, end};
     }
 
     function parseNode(start, indent) {
-      const index = nextSignificant(start);
-      if (index >= lines.length) return { value: null, index: index };
-      return /^-(?:\s|$)/.test(lines[index].text) ? parseSequence(index, indent) : parseMap(index, indent);
+      const line = lines[start];
+      if (/^[{[]/.test(line.text)) return {value:parseScalar(line.text, line.number, false, line.start+indent), index:start+1, end:start+1};
+      return /^-(?:\s|$)/.test(line.text) ? parseSequence(start, indent) : parseMap(start, indent);
     }
 
     const start = nextSignificant(0);
-    if (start >= lines.length) throw new Error('YAML parse error: пустой документ');
+    if (start >= lines.length) throw new Error('Ошибка разбора YAML: пустой документ');
     const parsed = parseNode(start, lines[start].indent);
     const tail = nextSignificant(parsed.index);
     if (tail < lines.length) throw yamlError(lines[tail].number, 'неожиданные данные');
@@ -467,7 +559,7 @@
       let current = document;
       const tokens = ref.slice(2).split('/').map(decodeJsonPointerToken);
       for (let i = 0; i < tokens.length; i += 1) {
-        if (current === null || typeof current !== 'object' || !hasOwn(current, tokens[i])) throw new Error('Не найден target для $ref: ' + ref);
+        if (current === null || typeof current !== 'object' || !hasOwn(current, tokens[i])) throw new Error('Не найдена цель ссылки $ref: ' + ref);
         current = current[tokens[i]];
       }
       cache.set(ref, current);
@@ -482,1020 +574,1023 @@
     catch (error) { return parts[parts.length - 1]; }
   }
 
-  function shortTopicName(address) {
-    const parts = String(address || '').split('.');
-    return parts.length >= 2 ? parts[1] : String(address || '');
-  }
 
-  function topicDisplay(topic) {
-    const payloadTitle = topic.messages && topic.messages.length && topic.messages[0].schema
-      ? effectiveField(topic.messages[0].schema).title
-      : '';
-    const title = payloadTitle || topic.title;
-    return topic.shortName + (title ? ' (' + title + ')' : '');
-  }
+  function names(value) { return Array.isArray(value) ? value.filter(v => typeof v === 'string') : []; }
+  function fold(value) { return String(value || '').toLocaleLowerCase('ru').replace(/ё/g, 'е'); }
+  function words(value) { return fold(value).trim().split(/\s+/).filter(Boolean); }
+  function matches(text, terms) { return terms.every(term => text.includes(term)); }
+  function searchText(parts) { return fold(parts.map(v => stringify(v)).join('\n')); }
 
-  function normalizeExtensions(schema) {
-    const extensions = {};
-    Object.keys(schema || {}).forEach(function (key) {
-      if (/^x-/.test(key) && key !== 'x-topics' && key !== 'x-enumNames' && key !== 'x-configuration-kind') extensions[key] = schema[key];
-    });
-    return extensions;
-  }
-
-  function normalizeNode(schema, context, visitedRefs) {
-    const raw = schema && typeof schema === 'object' ? schema : {};
-    const node = {
-      name: context.name,
-      path: context.path,
-      level: context.level,
-      title: raw.title,
-      configurationKind: hasOwn(raw, 'x-configuration-kind') ? raw['x-configuration-kind'] : undefined,
-      description: raw.description,
-      examples: Array.isArray(raw.examples) ? raw.examples : (hasOwn(raw, 'examples') ? [raw.examples] : []),
-      deprecated: raw.deprecated === true,
-      type: raw.type,
-      format: raw.format,
-      required: context.required === true,
-      constraints: {},
-      hasDefault: hasOwn(raw, 'default'),
-      defaultValue: raw.default,
-      ref: raw.$ref || '',
-      allOfRefs: [],
-      allOf: [],
-      enumValues: Array.isArray(raw.enum) ? raw.enum : [],
-      enumNames: Array.isArray(raw['x-enumNames']) ? raw['x-enumNames'] : [],
-      xTopics: Array.isArray(raw['x-topics']) ? raw['x-topics'] : [],
-      extensions: normalizeExtensions(raw),
-      itemSchema: null,
-      children: [],
-      resolvedNode: null,
-      errors: [],
-      recursiveRef: false
-    };
-    ['minItems', 'maxItems', 'minLength', 'maxLength', 'minimum', 'maximum', 'pattern'].forEach(function (key) {
-      if (hasOwn(raw, key)) node.constraints[key] = raw[key];
-    });
-    if (node.enumNames.length && node.enumNames.length !== node.enumValues.length) console.warn('AsyncAPI Viewer: длины enum и x-enumNames различаются для ' + context.path);
-    if (context.level >= MAX_SCHEMA_DEPTH) {
-      node.errors.push('Достигнут максимальный уровень вложенности: ' + MAX_SCHEMA_DEPTH);
-      return node;
+  // У схемы есть допустимость null. Обязательность принадлежит конкретному ключу родителя.
+  function normalizeSchema(source, resolve, seen = new Set(), depth = 0) {
+    const raw = source && typeof source === 'object' ? source : {};
+    const warnings = [];
+    let base = {}, nullableBranch = false, s = raw;
+    if (Array.isArray(raw.anyOf)) {
+      const isNull = b => b && b.type === 'null' && Object.keys(b).length === 1;
+      const valueBranches = raw.anyOf.filter(b => !isNull(b));
+      if (raw.anyOf.length === 2 && valueBranches.length === 1) {
+        const {anyOf, ...annotations} = raw;
+        s = {...valueBranches[0], ...annotations}; nullableBranch = true;
+      } else warnings.push('Состав anyOf выходит за пределы поддерживаемой схемы с null.');
     }
-    const requiredNames = Array.isArray(raw.required) ? raw.required : [];
-    if (raw.properties && typeof raw.properties === 'object') {
-      Object.keys(raw.properties).forEach(function (propertyName) {
-        const propertyPath = context.path ? context.path + '.' + propertyName : propertyName;
-        node.children.push(normalizeNode(raw.properties[propertyName], {
-          name: propertyName, path: propertyPath, level: context.level + 1,
-          required: requiredNames.indexOf(propertyName) >= 0, resolver: context.resolver
-        }, new Set(visitedRefs)));
-      });
-    }
-    if (raw.items && typeof raw.items === 'object') {
-      node.itemSchema = normalizeNode(raw.items, {
-        name: 'items', path: context.path + '[]', level: context.level + 1,
-        required: false, resolver: context.resolver
-      }, new Set(visitedRefs));
-    }
-    if (node.ref) {
-      if (visitedRefs.has(node.ref)) node.recursiveRef = true;
+    const limited = depth >= MAX_SCHEMA_DEPTH;
+    if (limited) warnings.push('Достигнут предел вложенности схемы.');
+    if (s.$ref && !limited) {
+      if (seen.has(s.$ref)) warnings.push('Циклическая ссылка на ' + refName(s.$ref));
       else {
-        try {
-          const nextVisited = new Set(visitedRefs); nextVisited.add(node.ref);
-          node.resolvedNode = normalizeNode(context.resolver(node.ref), {
-            name: refName(node.ref), path: context.path, level: context.level + 1,
-            required: false, resolver: context.resolver
-          }, nextVisited);
-        } catch (error) { node.errors.push(error.message); }
+        try { base = normalizeSchema(resolve(s.$ref), resolve, new Set(seen).add(s.$ref), depth + 1); }
+        catch (error) { warnings.push(error.message); }
       }
     }
-    if (Array.isArray(raw.allOf)) {
-      raw.allOf.forEach(function (part, index) {
-        const label = part && part.$ref ? refName(part.$ref) : 'inline schema ' + (index + 1);
-        node.allOfRefs.push(part && part.$ref ? part.$ref : 'inline schema ' + (index + 1));
-        node.allOf.push(normalizeNode(part, {
-          name: label, path: context.path, level: context.level + 1,
-          required: false, resolver: context.resolver
-        }, new Set(visitedRefs)));
+    const properties = new Map(base.properties);
+    const required = new Set(base.required);
+    const allOf = Array.isArray(s.allOf) ? s.allOf.map((part, i) => part.$ref || 'Схема ' + (i + 1)) : (base.allOf || []);
+    if (!limited && Array.isArray(s.allOf)) {
+      s.allOf.forEach(part => {
+        const parent = normalizeSchema(part, resolve, seen, depth + 1);
+        parent.properties.forEach((value, key) => properties.set(key, value));
+        parent.required.forEach(key => required.add(key));
+        warnings.push(...parent.warnings);
       });
     }
-    return node;
-  }
-
-  function buildDocumentModel(raw) {
-    if (!raw || typeof raw !== 'object') throw new Error('YAML document должен быть object.');
-    if (!raw.channels || typeof raw.channels !== 'object') throw new Error('Документ не содержит channels.');
-    const resolver = createResolver(raw);
-    const topics = [];
-    Object.keys(raw.channels).forEach(function (channelKey) {
-      const channel = raw.channels[channelKey];
-      if (!channel || !channel.address) return;
-      const topic = {
-        channelKey: channelKey,
-        address: String(channel.address),
-        shortName: shortTopicName(channel.address),
-        title: channel.title ? String(channel.title) : '',
-        description: channel.description ? String(channel.description) : '',
-        displayName: '',
-        messages: [], errors: []
-      };
-      const messages = channel.messages;
-      if (!messages || typeof messages !== 'object') topic.errors.push('Channel не содержит messages.');
-      else Object.keys(messages).forEach(function (messageKey) {
-        let message = messages[messageKey];
-        try { if (message && message.$ref) message = resolver(message.$ref); }
-        catch (error) { topic.errors.push('Message ' + messageKey + ': ' + error.message); return; }
-        if (!message || typeof message !== 'object') { topic.errors.push('Message ' + messageKey + ' не является object.'); return; }
-        if (!message.payload) { topic.errors.push('Message ' + messageKey + ' не содержит payload.'); return; }
-        let schema = message.payload; let schemaName = schema.$ref ? refName(schema.$ref) : (schema.title || messageKey + 'Payload');
-        let initialRefs = new Set();
-        if (schema.$ref) {
-          try { initialRefs.add(schema.$ref); schema = resolver(schema.$ref); }
-          catch (error) { topic.errors.push('Schema ' + schemaName + ': ' + error.message); return; }
-        }
-        try {
-          topic.messages.push({
-            name: message.name ? String(message.name) : messageKey,
-            schemaName: String(schemaName),
-            schema: normalizeNode(schema, { name: schemaName, path: '', level: 0, required: false, resolver: resolver }, initialRefs)
-          });
-        } catch (error) { topic.errors.push('Schema ' + schemaName + ': ' + error.message); }
-      });
-      topic.displayName = topicDisplay(topic);
-      topics.push(topic);
+    names(s.required).forEach(key => required.add(key));
+    if (!limited) Object.entries(s.properties || {}).forEach(([key, value]) => {
+      const property = normalizeSchema(value, resolve, seen, depth + 1);
+      property.declaredBy = s.properties === raw.properties ? raw : raw.anyOf?.find(b => b?.properties === s.properties);
+      properties.set(key, property);
     });
-    topics.sort(function (a, b) { return a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }); });
-    if (!topics.length) throw new Error('Документ не содержит доступных топиков (channels с address).');
+    const types = Array.isArray(s.type) ? s.type : s.type ? [s.type] : [];
+    const enumValues = Array.isArray(s.enum) ? s.enum : base.enumValues || [];
+    const nullable = nullableBranch || !!base.nullable ||
+      (types.includes('null') && (!hasOwn(s, 'enum') || enumValues.includes(null)));
+    const constraints = {...base.constraints}, extensions = {...base.extensions};
+    MIN_MAX_KEYS.concat('pattern').forEach(k => { if (hasOwn(s, k)) constraints[k] = s[k]; });
+    Object.keys(s).filter(k => k.startsWith('x-') && !['x-topics','x-enumNames','x-configuration-kind'].includes(k))
+      .forEach(k => { extensions[k] = s[k]; });
     return {
-      asyncapiVersion: raw.asyncapi || '',
-      formatVersion: raw.info && raw.info.version ? String(raw.info.version) : '',
-      title: raw.info && raw.info.title ? String(raw.info.title) : '',
-      description: raw.info && raw.info.description ? String(raw.info.description) : '',
-      topics: topics,
-      topicIndex: new Map(topics.map(function (topic) { return [topic.address, topic]; }))
+      source:raw,
+      type: types.filter(t => t !== 'null').join(' | ') || (types.includes('null') ? 'null' : base.type) ||
+        (properties.size || allOf.length ? 'object' : s.items ? 'array' : ''),
+      title: s.title ?? base.title ?? '', description: s.description ?? base.description ?? '',
+      kind: s['x-configuration-kind'] ?? base.kind ?? '', format: s.format ?? base.format ?? '',
+      ref: s.$ref || base.ref || '', allOf, properties, required, nullable,
+      deprecated: s.deprecated ?? base.deprecated ?? false,
+      item: !limited && s.items ? normalizeSchema(s.items, resolve, seen, depth + 1) : base.item || null,
+      enumValues, enumNames: s['x-enumNames'] || base.enumNames || [], topics: names(s['x-topics'] || base.topics),
+      examples: hasOwn(s, 'examples') ? (Array.isArray(s.examples) ? s.examples : [s.examples]) : base.examples || [],
+      defaultValue: hasOwn(s, 'default') ? s.default : base.defaultValue, constraints, extensions,
+      warnings: (base.warnings || []).concat(warnings)
     };
   }
 
-  function readUrlState() {
-    const rawHash = window.location.hash.replace(/^#/, '');
-    if (!rawHash) return '';
-    try { return new URLSearchParams(rawHash).get('topic') || ''; }
-    catch (error) { return ''; }
+  function schemaText(f) {
+    return [f.title, f.kind, f.description, f.type, f.format, f.ref, ...f.allOf, ...f.enumValues,
+      ...f.enumNames, ...f.topics, f.nullable ? 'допускает null' : '', f.deprecated ? 'устарело' : '', f.constraints, f.defaultValue, ...f.examples, f.extensions];
   }
-
-  function writeUrlState(address) {
-    const hash = '#topic=' + encodeURIComponent(address);
-    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  function makeMessage(name, schemaName, field) {
+    const rows = [];
+    function add(f, key, path, parent, role, required) {
+      const row = {field:f, key, path, parent, role, required, children:[], depth:parent ? parent.depth + 1 : 0};
+      row.search = searchText([key, path, ...schemaText(f)]);
+      rows.push(row);
+      if (parent) parent.children.push(row);
+      children(f, path, row);
+    }
+    function children(f, path, parent) {
+      f.properties.forEach((child, key) => add(child, key, path ? path + '.' + key : key, parent, 'property', f.required.has(key)));
+      if (f.item) add(f.item, 'Элемент массива', path + '[]', parent, 'item', null);
+    }
+    if (field.type === 'object' && field.properties.size) children(field, '', null);
+    else add(field, 'Тело сообщения', '', null, 'value', null);
+    return {name, schemaName, field, rows, search:searchText([name, schemaName, ...schemaText(field)])};
   }
-
-  function valuesForSearch(value) {
-    if (value === undefined || value === null) return '';
-    return typeof value === 'object' ? stringify(value, false) : String(value);
-  }
-
-  function nodeOwnSearchText(node) {
-    const extensionParts = [];
-    Object.keys(node.extensions).forEach(function (key) { extensionParts.push(key, valuesForSearch(node.extensions[key])); });
-    return [node.name, node.path, node.title, node.configurationKind, node.description, node.type, node.format, node.ref,
-      refName(node.ref), node.enumValues.join(' '), node.enumNames.join(' '), node.xTopics.join(' '),
-      node.hasDefault ? valuesForSearch(node.defaultValue) : '', valuesForSearch(node.constraints.pattern)
-    ].concat(extensionParts).join('\n').toLocaleLowerCase();
-  }
-
-  function nodeMatches(node, query) {
-    if (!query) return true;
-    if (nodeOwnSearchText(node).includes(query)) return true;
-    if (node.children.some(function (child) { return nodeMatches(child, query); })) return true;
-    if (node.itemSchema && nodeMatches(node.itemSchema, query)) return true;
-    if (node.resolvedNode && nodeMatches(node.resolvedNode, query)) return true;
-    return node.allOf.some(function (part) { return nodeMatches(part, query); });
-  }
-
-  function messageOwnMatches(topic, message, query) {
-    if (!query) return true;
-    return [topic.shortName, topic.address, topic.title, topic.description, message.name, message.schemaName]
-      .join('\n').toLocaleLowerCase().includes(query);
-  }
-
-  function badge(text, kind) { return element('span', 'aav-badge' + (kind ? ' aav-badge-' + kind : ''), text); }
-
-  function addMeta(parent, label, value, code) {
-    if (value === undefined || value === null || value === '') return;
-    const row = element('div', 'aav-meta-row');
-    append(row, element('strong', '', label + ': '), element('span', code ? 'aav-code' : '', valuesForSearch(value)));
-    parent.appendChild(row);
-  }
-
-  function renderEnum(node) {
-    if (!node.enumValues.length) return null;
-    const details = element('details', 'aav-details');
-    const previewValues = node.enumValues.slice(0, 4).map(valuesForSearch);
-    const suffix = node.enumValues.length > 4 ? ', ...' : '';
-    details.appendChild(element('summary', '', 'Enum (' + previewValues.join(', ') + suffix + ')'));
-    const list = element('ol', 'aav-enum-list');
-    node.enumValues.forEach(function (value, index) {
-      const label = valuesForSearch(value) + (index < node.enumNames.length ? ' — ' + valuesForSearch(node.enumNames[index]) : '');
-      list.appendChild(element('li', 'aav-code', label));
-    });
-    details.appendChild(list);
-    return details;
-  }
-
-  function enumPreview(node) {
-    if (!node || !node.enumValues.length) return '';
-    const values = node.enumValues.slice(0, 4).map(valuesForSearch).join(', ');
-    return '(' + values + (node.enumValues.length > 4 ? ', ...' : '') + ')';
-  }
-
-  function renderExamples(node) {
-    if (!node.examples.length) return null;
-    const details = element('details', 'aav-details');
-    details.appendChild(element('summary', '', 'Примеры (' + node.examples.length + ')'));
-    node.examples.forEach(function (example) { details.appendChild(element('pre', 'aav-json aav-code', stringify(example, true))); });
-    return details;
-  }
-
-  function renderExtensions(node) {
-    const keys = Object.keys(node.extensions);
-    if (!keys.length) return null;
-    const details = element('details', 'aav-details');
-    details.appendChild(element('summary', '', 'Расширения'));
-    keys.forEach(function (key) { addMeta(details, key, node.extensions[key], true); });
-    return details;
-  }
-
-  function topicHref(address) {
-    return window.location.href.replace(/#.*$/, '') + '#topic=' + encodeURIComponent(address);
-  }
-
-  function renderXTopics(node) {
-    if (!node.xTopics.length) return null;
-    const row = element('div', 'aav-meta-row'); row.appendChild(element('strong', '', 'Topics: '));
-    node.xTopics.forEach(function (address, index) {
-      if (index) row.appendChild(document.createTextNode(', '));
-      const known = state.document.topicIndex.get(String(address));
-      if (known) {
-        const link = element('a', 'aav-link', topicDisplay(known));
-        link.href = topicHref(known.address); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.title = known.address;
-        row.appendChild(link);
-      } else {
-        const text = element('span', '', shortTopicName(address) + ' (not channel)'); text.title = String(address); row.appendChild(text);
+  function buildDocumentModel(raw) {
+    if (!raw || typeof raw !== 'object') throw new Error('В YAML ожидалось описание спецификации.');
+    const resolveRef = createResolver(raw), used = new Set();
+    function resolve(ref) {
+      const value = resolveRef(ref);
+      if (/^#\/components\/schemas\/[^/]+$/.test(ref)) used.add(refName(ref));
+      return value;
+    }
+    function definition(item) {
+      const seen = new Set();
+      while (item?.$ref && !seen.has(item)) { seen.add(item); item = resolve(item.$ref); }
+      return item;
+    }
+    const topics = [], standalone = [];
+    function finish(entry) {
+      const first = entry.messages[0]?.field;
+      entry.title = first?.title || entry.channelTitle || entry.key;
+      entry.description = first?.description || entry.channelDescription || '';
+      entry.search = searchText([entry.key, entry.channelKey, entry.channelTitle, entry.channelDescription,
+        entry.title, entry.description, ...entry.recipients]);
+      entry.fieldCount = entry.messages.reduce((n, m) => n + m.rows.filter(r => r.role === 'property').length, 0);
+      return entry;
+    }
+    for (const [channelKey, candidate] of Object.entries(raw.channels || {})) {
+      const channel = definition(candidate);
+      if (!channel || !channel.address) continue;
+      const entry = {kind:'topic', key:String(channel.address), channelKey, channel, channelTitle:channel.title,
+        channelDescription:channel.description, recipients:[...new Set(names(channel['x-recipients']).filter(Boolean))], messages:[], warnings:[]};
+      for (const [key, spec] of Object.entries(channel.messages || {})) {
+        try {
+          const message = definition(spec);
+          if (!message?.payload) throw new Error('отсутствует схема тела сообщения');
+          const payload = message.payload;
+          const model = makeMessage(message.name || key, refName(payload.$ref) || payload.title || key, normalizeSchema(payload, resolve));
+          model.channelMessageKey = key;
+          entry.messages.push(model);
+        } catch (error) { entry.warnings.push('Сообщение ' + key + ' — ' + error.message); }
       }
-    });
-    return row;
+      if (!entry.messages.length && !entry.warnings.length) entry.warnings.push('У канала нет сообщений.');
+      topics.push(finish(entry));
+    }
+    // Схемы, не достижимые из каналов, остаются доступными в каталоге и поиске.
+    const orphanSchemas = Object.entries(raw.components?.schemas || {}).filter(([key]) => !used.has(key));
+    for (const [key, spec] of orphanSchemas) {
+      const ref = '#/components/schemas/' + encodeURIComponent(key.replace(/~/g,'~0').replace(/\//g,'~1'));
+      const field = normalizeSchema(spec, resolve, new Set([ref]));
+      standalone.push(finish({kind:'schema', key, recipients:[], warnings:[], messages:[makeMessage(key, key, field)]}));
+    }
+    const sort = (a,b) => a.title.localeCompare(b.title, 'ru') || a.key.localeCompare(b.key, 'ru');
+    topics.sort(sort); standalone.sort(sort);
+    const entries = topics.concat(standalone);
+    if (!entries.length) throw new Error('Документ не содержит топиков или схем данных.');
+    const byAddress = new Map(topics.map(t => [t.key,t]));
+    for (const entry of entries) for (const message of entry.messages) for (const row of message.rows) {
+      for (const address of row.field.topics) {
+        const related = byAddress.get(address);
+        if (related) row.search += '\n' + searchText([related.title, related.description, related.channelTitle, related.channelDescription]);
+      }
+    }
+    return {title:raw.info?.title || 'Контракт сообщений', version:raw.info?.version || '', asyncapi:raw.asyncapi || '',
+      topics, standalone, entries, byAddress,
+      recipients:[...new Set(topics.flatMap(t => t.recipients))].sort((a,b) => a.localeCompare(b,'ru'))};
   }
 
-  function renderNode(node, query, forceVisible, mode) {
-    const visible = forceVisible || nodeMatches(node, query);
-    if (!visible) return null;
-    const nested = node.children.length || node.itemSchema || node.resolvedNode || node.allOf.length || node.enumValues.length || node.examples.length || Object.keys(node.extensions).length;
-    const container = element(nested ? 'details' : 'div', 'aav-node' + (node.deprecated ? ' aav-deprecated' : ''));
-    if (nested && mode === 'root') container.open = true;
-    if (nested && query) container.open = true;
-    const line = element(nested ? 'summary' : 'div', 'aav-node-line');
-    const fieldCell = element('span', 'aav-node-field');
-    append(fieldCell, element('span', 'aav-node-name aav-code', node.name || '(schema)'), node.title ? element('span', 'aav-node-title', node.title) : null);
-    if (node.required) fieldCell.appendChild(badge('required', 'required'));
-    if (node.deprecated) fieldCell.appendChild(badge('deprecated', 'deprecated'));
-    const typeCell = element('span', 'aav-node-type');
-    const effectiveType = node.type || (node.resolvedNode && node.resolvedNode.type);
-    const effectiveFormat = node.format || (node.resolvedNode && node.resolvedNode.format);
-    if (effectiveType) typeCell.appendChild(badge(effectiveType));
-    if (effectiveFormat) typeCell.appendChild(badge(effectiveFormat));
-    if (node.enumValues.length || (node.resolvedNode && node.resolvedNode.enumValues.length)) typeCell.appendChild(badge('enum'));
-    const preview = [];
-    if (node.description) preview.push(node.description);
-    ['minItems', 'maxItems', 'minLength', 'maxLength', 'minimum', 'maximum', 'pattern'].forEach(function (key) {
-      if (hasOwn(node.constraints, key)) preview.push(key + ': ' + valuesForSearch(node.constraints[key]));
+  function readLocation() {
+    const hash = new URLSearchParams(state.host.view.location.hash.slice(1));
+    const kind = hash.has('topic') ? 'topic' : hash.has('schema') ? 'schema' : '';
+    return kind ? {kind, key:hash.get(kind)} : null;
+  }
+  function entryHash(entry) { return '#' + entry.kind + '=' + encodeURIComponent(entry.key); }
+  function entryUrl(entry) { return state.host.view.location.href.split('#')[0] + entryHash(entry); }
+  function availableEntries() {
+    if (!state.recipient) return state.model.entries;
+    return state.model.topics.filter(e => state.recipient === '-' ? !e.recipients.length : e.recipients.includes(state.recipient.slice(1)));
+  }
+  function filteredRows(entry) {
+    const terms = words(state.query);
+    return entry.messages.map(message => {
+      const fieldTerms = terms.filter(t => !entry.search.includes(t) && !message.search.includes(t));
+      const hits = new Set(), context = new Set();
+      for (const row of message.rows) {
+        if (!matches(row.search, fieldTerms)) continue;
+        if (state.required && (row.role !== 'property' || (state.required === 'yes') !== row.required)) continue;
+        if (state.nullable && (state.nullable === 'yes') !== row.field.nullable) continue;
+        if (state.deprecated && (state.deprecated === 'yes') !== row.field.deprecated) continue;
+        hits.add(row);
+        for (let p = row.parent; p && !context.has(p); p = p.parent) context.add(p);
+      }
+      return {message, hits, rows:message.rows.filter(r => hits.has(r) || context.has(r))};
     });
-    if (node.ref) preview.push('$ref: ' + refName(node.ref) + (enumPreview(node.resolvedNode) ? ' ' + enumPreview(node.resolvedNode) : ''));
-    if (node.hasDefault) preview.push('default: ' + stringify(node.defaultValue, false));
-    if (node.xTopics.length) preview.push('topics: ' + node.xTopics.length);
-    const infoCell = element('span', 'aav-node-info', preview.join(' · '));
-    append(line, fieldCell, typeCell, infoCell);
-    container.appendChild(line);
-
-    const body = nested ? element('div', 'aav-children') : container;
-    const meta = element('div', 'aav-meta');
-    if (node.hasDefault) addMeta(meta, 'default', stringify(node.defaultValue, false), true);
-    if (node.ref) {
-      const refRow = element('div', 'aav-meta-row');
-      const resolvedEnumPreview = enumPreview(node.resolvedNode);
-      append(refRow, element('strong', '', '$ref: '), element('span', 'aav-link aav-code', refName(node.ref)),
-        resolvedEnumPreview ? document.createTextNode(' ' + resolvedEnumPreview) : null,
-        document.createTextNode(' · ' + node.ref));
-      meta.appendChild(refRow);
-    }
-    const topics = renderXTopics(node); if (topics) meta.appendChild(topics);
-    const enumDetails = renderEnum(node); if (enumDetails) meta.appendChild(enumDetails);
-    const examples = renderExamples(node); if (examples) meta.appendChild(examples);
-    const extensions = renderExtensions(node); if (extensions) meta.appendChild(extensions);
-    node.errors.forEach(function (message) { meta.appendChild(element('div', 'aav-warning', message)); });
-    if (node.recursiveRef) meta.appendChild(element('div', 'aav-warning', '↳ ' + refName(node.ref) + ' (recursive reference)'));
-    if (meta.childNodes.length) body.appendChild(meta);
-
-    const childForce = forceVisible || !query || nodeOwnSearchText(node).includes(query);
-    node.children.forEach(function (child) { const rendered = renderNode(child, query, childForce, 'child'); if (rendered) body.appendChild(rendered); });
-    if (node.itemSchema) {
-      const renderedItems = renderNode(node.itemSchema, query, childForce, 'child'); if (renderedItems) body.appendChild(renderedItems);
-    }
-    if (node.resolvedNode && !node.recursiveRef) {
-      const renderedRef = renderNode(node.resolvedNode, query, childForce, 'ref'); if (renderedRef) body.appendChild(renderedRef);
-    }
-    if (node.allOf.length) {
-      const group = element('details', 'aav-details'); group.open = !!query;
-      group.appendChild(element('summary', '', 'allOf (' + node.allOf.length + ')'));
-      node.allOf.forEach(function (part) { const rendered = renderNode(part, query, childForce, 'allOf'); if (rendered) group.appendChild(rendered); });
-      body.appendChild(group);
-    }
-    if (nested) container.appendChild(body);
-    return container;
   }
 
-  function directPropertyChildren(node) {
-    const result = [];
-    const seenContainers = new Set();
-    const seenProperties = new Set();
-    function collect(container) {
-      if (!container || seenContainers.has(container)) return;
-      seenContainers.add(container);
-      (container.children || []).forEach(function (property) {
-        if (!seenProperties.has(property)) { seenProperties.add(property); result.push(property); }
+
+  function fieldTitle(f) { return [f.title, f.kind].filter(Boolean).join(' · '); }
+  function typeText(f) { return f.type === 'array' && f.item ? 'array<' + (f.item.type || refName(f.item.ref) || '?') + '>' : f.type; }
+  function enumText(f) { return f.enumValues.map((v,i) => stringify(v) + (i < f.enumNames.length ? ' — ' + stringify(f.enumNames[i]) : '')); }
+  function textValue(row, key) {
+    const f = row.field;
+    switch (key) {
+      case 'property': return [row.path || row.key, fieldTitle(f)].filter(Boolean).join(' — ');
+      case 'description': return f.description;
+      case 'required': return row.role === 'property' ? (row.required ? 'Да' : 'Нет') : '';
+      case 'nullable': return f.nullable ? 'Да' : 'Нет';
+      case 'deprecated': return f.deprecated ? 'Да' : 'Нет';
+      case 'type': return typeText(f);
+      case 'format': return f.format;
+      case 'formatEnum': return [f.format, ...enumText(f)].filter(Boolean).join(' | ');
+      case 'enum': return enumText(f).join(' | ');
+      case 'enumNames': return f.enumNames.map(v => stringify(v)).join(' | ');
+      case 'ref': return f.ref;
+      case 'allOf': return f.allOf.join(' | ');
+      case 'topics': return f.topics.join(' | ');
+      case 'recipients': return state.entry.recipients.join(' | ');
+      case 'default': return stringify(f.defaultValue);
+      case 'minMax': return Object.entries(f.constraints).map(([k,v]) => (columnLabels.get(k) || 'Шаблон') + ' · ' + v).join('\n');
+      default: return f.constraints[key] ?? '';
+    }
+  }
+  function details(label, children) {
+    const el = element('details', 'aav-details'); el.append(element('summary', '', label), ...children); return el;
+  }
+  function annotations(f) {
+    const nodes = [];
+    if (f.examples.length) nodes.push(details('Примеры (' + f.examples.length + ')',
+      f.examples.map(example => element('pre', 'aav-json aav-code', stringify(example, true)))));
+    const keys = Object.keys(f.extensions);
+    if (keys.length) nodes.push(details('Расширения (' + keys.length + ')',
+      keys.map(k => element('pre', 'aav-json aav-code', k + ' · ' + stringify(f.extensions[k], true)))));
+    return nodes.concat(f.warnings.map(w => element('div', 'aav-warning', w)));
+  }
+  function flag(text, kind, explanation) {
+    const el = element('span', kind === 'req' ? 'aav-req' : 'aav-flag aav-' + kind, text);
+    el.title = explanation; el.setAttribute('aria-label', explanation); return el;
+  }
+  function addFlags(label, row) {
+    if (row.required) label.append(flag('*','req','Обязательный ключ'));
+    if (row.field.nullable) label.append(flag('null','null','Значение может быть null'));
+    if (row.field.deprecated) label.append(flag('Устарело','old','Устаревшее поле'));
+  }
+  function isFiltering() { return !!(state.query.trim() || state.required || state.nullable || state.deprecated); }
+  function setExpansion(open) {
+    state.expanded.clear();
+    if (open) state.entry.messages.forEach(m => m.rows.forEach(r => { if (r.children.length) state.expanded.add(r); }));
+    updateVisibility();
+    for (const section of [ui.tables, ui.summary]) section.querySelectorAll('details').forEach(el => { el.open = open; });
+  }
+  function propertyCell(row, hasChildren) {
+    const cell = element('td'), main = element('div', 'aav-field-main');
+    main.style.setProperty('--depth', row.depth);
+    if (hasChildren) {
+      const open = state.expanded.has(row);
+      const b = element('button', 'aav-disclosure'); b.type = 'button'; b.append(icon('down'));
+      b.setAttribute('aria-expanded', String(open)); const label = row.path || row.key;
+      b.setAttribute('aria-label', (open ? 'Свернуть ' : 'Развернуть ') + label);
+      b.addEventListener('click', () => {
+        if (state.expanded.has(row)) state.expanded.delete(row); else state.expanded.add(row);
+        updateVisibility();
       });
-      if (container.itemSchema) collect(container.itemSchema);
-      if (container.resolvedNode && !container.recursiveRef) collect(container.resolvedNode);
-      (container.allOf || []).forEach(collect);
+      main.append(b);
+    } else main.append(element('span', 'aav-spacer'));
+    const copy = element('div'); copy.title = row.path || row.key;
+    const name = element('div', 'aav-field-name');
+    name.append(element('span', 'aav-field-code' + (row.role === 'property' ? ' aav-code' : ''), row.key));
+    addFlags(name, row); copy.append(name);
+    if (fieldTitle(row.field)) copy.append(element('span', 'aav-subtitle', fieldTitle(row.field)));
+    main.append(copy); cell.append(main); return cell;
+  }
+  function dataCell(row, key) {
+    const cell = element('td'), f = row.field;
+    if (key === 'description') {
+      if (f.description) cell.append(element('div', 'aav-description', f.description));
+      cell.append(...annotations(f));
+    } else if (key === 'type') {
+      if (f.type) cell.append(element('span', 'aav-type', typeText(f)));
+      if (f.ref && !f.enumValues.length) cell.append(element('small', 'aav-subtitle aav-code', refName(f.ref)));
+      if (f.allOf.length) cell.append(element('small', 'aav-subtitle aav-code', 'allOf'));
+    } else if (key === 'topics') {
+      const list = element('div', 'aav-list');
+      const links = f.topics.map(address => {
+        const topic = state.model.byAddress.get(address);
+        const block = element('div', 'aav-related');
+        const link = element(topic ? 'a' : 'span', 'aav-code' + (topic ? ' aav-link' : ''), address);
+        if (topic) { link.href = entryUrl(topic); link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        block.append(link);
+        const titles = new Set((topic?.messages || []).map(m => m.field.title).filter(t => t && t !== address));
+        if (titles.size) block.append(element('span', 'aav-subtitle', [...titles].join(' · ')));
+        return block;
+      });
+      list.append(...links.slice(0, 2));
+      if (links.length > 2) list.append(details('Ещё топиков: ' + (links.length - 2), links.slice(2)));
+      if (list.childElementCount) cell.append(list);
+    } else if (key === 'formatEnum' || key === 'enum') {
+      if (key === 'formatEnum' && f.format) cell.append(element('span', 'aav-code', f.format));
+      if (f.enumValues.length) {
+        const list = element('div', 'aav-list'); enumText(f).forEach(v => list.append(element('span', 'aav-code', v)));
+        cell.append(details('Значения (' + f.enumValues.length + ')', [list]));
+      }
+    } else {
+      const value = textValue(row, key);
+      if (value !== '') cell.append(element('span', key === 'minMax' ? 'aav-description' : '', value));
     }
-    collect(node);
+    if (!cell.hasChildNodes()) cell.append(element('span', 'aav-dash', '—'));
+    return cell;
+  }
+  function updateVisibility() {
+    // Родитель всегда идёт раньше потомков, в том числе в результатах поиска.
+    for (const [row, tr] of ui.rowElements) {
+      tr.hidden = !!row.parent && (ui.rowElements.get(row.parent)?.hidden || !state.expanded.has(row.parent));
+      const b = tr.querySelector('.aav-disclosure');
+      if (b) {
+        const open = state.expanded.has(row); b.setAttribute('aria-expanded', String(open));
+        b.setAttribute('aria-label', (open ? 'Свернуть ' : 'Развернуть ') + (row.path || row.key));
+      }
+    }
+  }
+  function selectedColumns() { return TABLE_COLUMNS.filter(([k]) => state.columns.has(k)); }
+  function buildTable(group) {
+    const wrap = element('div', 'aav-table-wrap'), table = element('table', 'aav-table');
+    wrap.tabIndex = 0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label','Прокрутка таблицы ' + group.message.name);
+    table.setAttribute('aria-label', 'Поля ' + group.message.name);
+    const cols = selectedColumns(), width = cols.reduce((n, c) => n + c[2], 0);
+    table.style.minWidth = Math.round(width * .68) + 'px';
+    const colgroup = element('colgroup'), head = element('thead'), labels = element('tr'), body = element('tbody');
+    for (const [,label,weight] of cols) {
+      const col = element('col'); col.style.width = (100 * weight / width) + '%'; colgroup.append(col);
+      const th = element('th', '', label); th.scope = 'col'; labels.append(th);
+    }
+    head.append(labels);
+    const visible = new Set(group.rows);
+    for (const row of group.rows) {
+      const tr = element('tr', [row.required && 'aav-required', row.field.deprecated && 'aav-deprecated',
+        !group.hits.has(row) && 'aav-context-row', row === state.target && 'aav-target'].filter(Boolean).join(' '));
+      tr.tabIndex = -1;
+      for (const [key] of cols) tr.append(key === 'property' ? propertyCell(row, row.children.some(r => visible.has(r))) : dataCell(row, key));
+      body.append(tr); ui.rowElements.set(row, tr);
+    }
+    table.append(colgroup, head, body); wrap.append(table); return wrap;
+  }
+  function renderTables(expandMatches = false) {
+    const groups = state.entry ? filteredRows(state.entry) : [];
+    const count = groups.reduce((sum, g) => sum + g.hits.size, 0);
+    const active = isFiltering(), output = document.createDocumentFragment();
+    ui.rowElements = new Map();
+    for (const group of groups) {
+      if (!group.rows.length) continue;
+      if (expandMatches && active) for (const row of group.rows) if (row.parent) state.expanded.add(row.parent);
+      if (state.entry.messages.length > 1) {
+        const m = group.message, info = element('div','aav-message-info');
+        output.append(element(state.localPreview ? 'h4' : 'h5', 'aav-message-title', m.name));
+        info.append(element('span','aav-subtitle',[m.schemaName, m.field.title].filter(Boolean).join(' · ')));
+        if (m.field.description) info.append(element('p','aav-description',m.field.description));
+        if (m.field.properties.size) info.append(...annotations(m.field));
+        output.append(info);
+      }
+      output.append(buildTable(group));
+    }
+    if (!count) output.append(element('div', 'aav-empty', active ? 'Нет полей с такими условиями. Измените поиск или сбросьте фильтры.' : 'Нет полей для просмотра.'));
+    ui.tables.replaceChildren(output);
+    ui.resultCount.textContent = active ? 'Совпадений: ' + count : 'Строк в структуре: ' + count;
+    ui.reset.disabled = !active;
+    ui.expand.disabled = ui.collapse.disabled = !(ui.tables.querySelector('.aav-disclosure, details') || ui.summary.querySelector('details'));
+    updateVisibility();
+  }
+  function localTokens(ref) {
+    return ref === '#' ? [] : typeof ref === 'string' && ref.startsWith('#/') ? ref.slice(2).split('/').map(decodeJsonPointerToken) : null;
+  }
+
+  // В значении default или в образце сообщения $ref может быть обычным полем данных.
+  const instanceCache=new WeakMap();
+  function instanceValues(raw) {
+    if (instanceCache.has(raw)) return instanceCache.get(raw);
+    const literals=new WeakSet(), comp=raw.components||{}, schemas=Object.values(comp.schemas||{});
+    const mark=v=>{if(v && typeof v==='object') literals.add(v);};
+    function example(v) { mark(v?.payload); mark(v?.headers); }
+    function message(m) {
+      if (!m || typeof m!=='object') return;
+      schemas.push(m.headers, m.payload?.schemaFormat ? m.payload.schema : m.payload);
+      if (Array.isArray(m.examples)) m.examples.forEach(example);
+      if (Array.isArray(m.traits)) m.traits.forEach(message);
+    }
+    Object.values(comp.messageExamples||{}).forEach(example);
+    for (const map of [comp.messages,comp.messageTraits]) Object.values(map||{}).forEach(message);
+    for (const ch of [...Object.values(raw.channels||{}),...Object.values(comp.channels||{})]) Object.values(ch?.messages||{}).forEach(message);
+    while (schemas.length) {
+      const s=schemas.pop(); if (!s || typeof s!=='object') continue;
+      for (const k of ['default','const','enum','examples','example']) mark(s[k]);
+      for (const k of ['properties','patternProperties','$defs','definitions','dependentSchemas','dependencies']) schemas.push(...Object.values(s[k]||{}));
+      for (const k of ['items','prefixItems','allOf','anyOf','oneOf','not','contains','if','then','else','additionalItems','additionalProperties','propertyNames','unevaluatedItems','unevaluatedProperties','contentSchema']) {
+        if (Array.isArray(s[k])) schemas.push(...s[k]); else if (s[k]) schemas.push(s[k]);
+      }
+    }
+    instanceCache.set(raw,literals); return literals;
+  }
+
+  // Удаляем только записи из этих словарей. Метаданные документа и другие компоненты остаются исходными.
+  function yamlSelection(raw, selected) {
+    const groups = new Map(), dictionaries = new WeakSet(), todo = [], visited = new WeakSet();
+    const literals=instanceValues(raw);
+    for (const path of ['channels','operations','components/channels','components/operations','components/messages','components/schemas']) {
+      const keys = path.split('/'), dict = keys.reduce((v,k) => v?.[k], raw);
+      if (dict && typeof dict === 'object' && !Array.isArray(dict)) {
+        groups.set(path,{keys,dict,keep:new Set()}); dictionaries.add(dict);
+      }
+    }
+    function keep(group, key) {
+      if (!group || !hasOwn(group.dict,key) || group.keep.has(key)) return;
+      group.keep.add(key); todo.push(group.dict[key]);
+    }
+    const resolve = createResolver(raw);
+    function follow(ref) {
+      const parts = localTokens(ref);
+      if (!parts) return; // Внешние ссылки сохраняются без сетевого обращения.
+      if (parts.length) resolve(ref);
+      for (const group of groups.values()) {
+        const common = Math.min(parts.length,group.keys.length);
+        if (!group.keys.slice(0,common).every((k,i) => k === parts[i])) continue;
+        if (parts.length > group.keys.length) keep(group, parts[group.keys.length]);
+        else for (const key of Object.keys(group.dict)) keep(group,key);
+      }
+    }
+    const channelKeys = new Set(), channelDefs = new Set();
+    function deref(obj) {
+      const seen = new Set();
+      while (obj && typeof obj.$ref === 'string' && localTokens(obj.$ref)?.length && !seen.has(obj)) {
+        seen.add(obj); obj = resolve(obj.$ref);
+      }
+      return obj;
+    }
+    for (const entry of selected) {
+      if (entry.kind === 'topic') {
+        channelKeys.add(entry.channelKey); keep(groups.get('channels'),entry.channelKey);
+        channelDefs.add(deref(raw.channels[entry.channelKey]));
+      } else keep(groups.get('components/schemas'),entry.key);
+    }
+    for (const [k,v] of Object.entries(raw.operations || {})) {
+      const op = deref(v), route = localTokens(op?.channel?.$ref);
+      if (route?.[0] === 'channels' ? channelKeys.has(route[1]) :
+        route?.length && channelDefs.has(deref(op.channel))) keep(groups.get('operations'),k);
+    }
+    // Начинаем также с неприкосновенных разделов: их ссылки не должны стать висячими.
+    todo.push(raw);
+    while (todo.length) {
+      const node = todo.pop();
+      if (!node || typeof node !== 'object' || visited.has(node) || dictionaries.has(node) || literals.has(node)) continue;
+      visited.add(node);
+      for (const [k,v] of Object.entries(node)) {
+        if ((k === '$ref' || k === '$dynamicRef') && typeof v === 'string') follow(v);
+        else if (k === 'discriminator' && v?.mapping) Object.values(v.mapping).forEach(follow);
+        if (v && typeof v === 'object') todo.push(v);
+      }
+    }
+    return groups;
+  }
+
+  function sliceYaml(source, raw, layout, groups) {
+    const edits = [], expected = {...raw};
+    if (raw.components) expected.components = {...raw.components};
+    for (const {keys,dict,keep} of groups.values()) {
+      if (Object.keys(dict).length === keep.size) continue;
+      const owner = keys.length === 1 ? expected : expected.components;
+      owner[keys[keys.length-1]] = Object.fromEntries(Object.entries(dict).filter(([k]) => keep.has(k)));
+      const meta = layout.get(dict);
+      if (!meta || meta.entries.size !== Object.keys(dict).length) throw new Error('Не найдены границы раздела ' + keys.join('.'));
+      if (!keep.size && meta.flow) { edits.push([meta.open+1,meta.close,'']); continue; }
+      if (!keep.size) edits.push([meta.emptyAt,meta.emptyAt,' {}']);
+      const pairs = [...meta.entries];
+      for (let i=0; i<pairs.length;) {
+        if (keep.has(pairs[i][0])) { i++; continue; }
+        const first=i;
+        while (i<pairs.length && !keep.has(pairs[i][0])) i++;
+        const start = meta.flow && i === pairs.length ? pairs[first-1][1].end : pairs[first][1].start;
+        const end = meta.flow && i < pairs.length ? pairs[i][1].start : pairs[i-1][1].end;
+        edits.push([start,end,'']);
+      }
+    }
+    let pos = 0; const chunks = [];
+    for (const [start,end,text] of edits.sort((a,b) => a[0]-b[0])) {
+      if (!Number.isInteger(start) || start < pos || end < start || end > source.length) throw new Error('Неверные границы фрагмента YAML.');
+      chunks.push(source.slice(pos,start),text); pos=end;
+    }
+    chunks.push(source.slice(pos)); const result = chunks.join('');
+    if (JSON.stringify(parseYaml(result)) !== JSON.stringify(expected)) throw new Error('Состав YAML после отбора отличается от выбранных определений.');
     return result;
   }
 
-  function fieldStatusMatches(node, ignoreFilters) {
-    if (ignoreFilters) return true;
-    if (state.requiredFilter === 'yes' && !node.required) return false;
-    if (state.requiredFilter === 'no' && node.required) return false;
-    if (state.deprecatedFilter === 'yes' && !node.deprecated) return false;
-    if (state.deprecatedFilter === 'no' && node.deprecated) return false;
-    return true;
-  }
-
-  function nodeOrWrapperOwnMatches(node, query, visited) {
-    if (!node || !query) return !query;
-    const seen = visited || new Set();
-    if (seen.has(node)) return false;
-    seen.add(node);
-    if (nodeOwnSearchText(node).includes(query)) return true;
-    if (node.itemSchema && nodeOrWrapperOwnMatches(node.itemSchema, query, seen)) return true;
-    if (node.resolvedNode && nodeOrWrapperOwnMatches(node.resolvedNode, query, seen)) return true;
-    return (node.allOf || []).some(function (part) { return nodeOrWrapperOwnMatches(part, query, seen); });
-  }
-
-  function buildFieldRows(schema, query, forceVisible, ignoreStatusFilters) {
-    let sequence = 0;
-    function visit(container, depth, ancestors, forceQuery) {
-      const rows = [];
-      directPropertyChildren(container).forEach(function (property) {
-        const id = 'aav-field-' + (++sequence);
-        const ownQueryMatch = forceQuery || !query || nodeOrWrapperOwnMatches(property, query);
-        const childForceQuery = forceQuery || ownQueryMatch;
-        const children = visit(property, depth + 1, ancestors.concat(id), childForceQuery);
-        if (!children.length && !(ownQueryMatch && fieldStatusMatches(property, ignoreStatusFilters))) return;
-        rows.push({ id: id, node: property, depth: depth, ancestors: ancestors.slice(), hasChildren: children.length > 0 });
-        Array.prototype.push.apply(rows, children);
-      });
-      return rows;
-    }
-    return visit(schema, 0, [], forceVisible || !query || nodeOrWrapperOwnMatches(schema, query));
-  }
-
-  function effectiveField(node) {
-    const resolved = node.resolvedNode || {};
-    return {
-      title: node.title || resolved.title || '',
-      configurationKind: node.configurationKind !== undefined ? node.configurationKind : resolved.configurationKind,
-      description: node.description || resolved.description || '',
-      type: node.type || resolved.type || '',
-      format: node.format || resolved.format || '',
-      constraints: Object.assign({}, resolved.constraints || {}, node.constraints || {}),
-      hasDefault: node.hasDefault || resolved.hasDefault === true,
-      defaultValue: node.hasDefault ? node.defaultValue : resolved.defaultValue,
-      enumValues: node.enumValues.length ? node.enumValues : (resolved.enumValues || []),
-      enumNames: node.enumNames.length ? node.enumNames : (resolved.enumNames || []),
-      xTopics: node.xTopics.length ? node.xTopics : (resolved.xTopics || []),
-      examples: node.examples.length ? node.examples : (resolved.examples || []),
-      extensions: Object.assign({}, resolved.extensions || {}, node.extensions || {})
-    };
-  }
-
-  function displayTitle(field) {
-    const kind = field.configurationKind;
-    const title = field.title || '';
-    if (kind === undefined || kind === null || kind === '') return title;
-    return title ? title + ' (' + String(kind) + ')' : String(kind);
-  }
-
-  function tableCell(className, value, code) {
-    const cell = element('td', 'confluenceTd' + (className ? ' ' + className : ''));
-    if (value === undefined || value === null || value === '') cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    else cell.appendChild(element('span', code ? 'aav-code' : '', valuesForSearch(value)));
-    return cell;
-  }
-
-  function renderTableEnum(field) {
-    const cell = element('td', 'aav-col-enum');
-    if (!field.enumValues.length) { cell.appendChild(element('span', 'aav-cell-empty', '—')); return cell; }
-    const details = element('details', 'aav-details');
-    const preview = field.enumValues.slice(0, 4).map(valuesForSearch).join(', ') + (field.enumValues.length > 4 ? ', ...' : '');
-    details.appendChild(element('summary', 'aav-code', preview));
-    const list = element('div', 'aav-cell-list');
-    field.enumValues.forEach(function (value, index) {
-      list.appendChild(element('span', 'aav-code', valuesForSearch(value) + (index < field.enumNames.length ? ' — ' + valuesForSearch(field.enumNames[index]) : '')));
-    });
-    details.appendChild(list); cell.appendChild(details); return cell;
-  }
-
-  function renderTableTopics(field) {
-    const cell = element('td', 'confluenceTd aav-col-topics');
-    if (!field.xTopics.length) { cell.appendChild(element('span', 'aav-cell-empty', '—')); return cell; }
-    const list = element('div', 'aav-cell-list');
-    field.xTopics.forEach(function (address) {
-      const known = state.document.topicIndex.get(String(address));
-      if (known) {
-        const link = element('a', 'aav-link', topicDisplay(known));
-        link.href = topicHref(known.address); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.title = known.address;
-        list.appendChild(link);
-      } else {
-        const text = element('span', '', shortTopicName(address) + ' (not channel)'); text.title = String(address); list.appendChild(text);
+  // Контекст строки состоит из исходных адресов и ключей словарей. Колонки схемы читаются у объявления,
+  // поэтому у поля с $ref не появляется type или enum из чужой схемы.
+  const CSV_CONTEXT = ['channels.*','channels.*.address','channels.*.x-recipients','messages.*','schemas.*','properties.*','../../required'];
+  const CSV_VIEW_KEYS = {
+    property:['title','x-configuration-kind'], description:['description','examples'], required:['required','../../required'],
+    nullable:['type','anyOf'], type:['type','$ref','anyOf','allOf'], formatEnum:['format','enum','x-enumNames'],
+    ref:['$ref'], enumNames:['x-enumNames'], topics:['x-topics'], recipients:['channels.*.x-recipients'], minMax:[...MIN_MAX_KEYS,'pattern']
+  };
+  function csvData(entries, currentView) {
+    const records = [];
+    for (const entry of entries) {
+      const groups = currentView && entry === state.entry ? filteredRows(entry) : entry.messages;
+      for (const g of groups) {
+        const m = g.message || g;
+        for (const row of g.rows) records.push({entry,m,row,raw:row.field.source});
       }
-    });
-    cell.appendChild(list); return cell;
-  }
-
-  function renderPropertyType(node, field) {
-    const cell = element('td', 'confluenceTd aav-col-type');
-    if (field.type) cell.appendChild(element('span', 'aav-code', field.type));
-    else cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    if (node.ref && !field.enumValues.length) {
-      const ref = element('span', 'aav-field-title aav-code', refName(node.ref)); ref.title = node.ref; cell.appendChild(ref);
     }
-    if (node.allOfRefs.length) {
-      const allOf = element('span', 'aav-field-title aav-code', 'allOf'); allOf.title = node.allOfRefs.join(' | '); cell.appendChild(allOf);
+    return records;
+  }
+  function csvColumns(records) {
+    const keys = new Set();
+    for (const rec of records) Object.keys(rec.raw).forEach(k => keys.add(k));
+    return [...CSV_CONTEXT, ...keys];
+  }
+  function sourceCell(map,key) {
+    if (!hasOwn(map,key)) return '';
+    const value = map[key];
+    const span = state.layout.get(map)?.entries.get(key);
+    if (span && ((value !== null && typeof value === 'object') || typeof value === 'number')) {
+      // Сохраняет точность чисел, кавычки и запись коллекций в block/flow style.
+      return state.source.slice(span.valueStart,span.valueEnd).replace(/(?:\r\n|\r|\n)$/, '');
     }
-    return cell;
+    return typeof value === 'string' ? value : stringify(value);
   }
-
-  function formatEnumInfo(node, field) {
-    const itemField = node.itemSchema ? effectiveField(node.itemSchema) : null;
-    return {
-      values: field.enumValues.length ? field.enumValues : (itemField && itemField.enumValues.length ? itemField.enumValues : []),
-      names: field.enumValues.length ? field.enumNames : (itemField ? itemField.enumNames : [])
-    };
-  }
-
-  function renderFormatEnum(node, field) {
-    const cell = element('td', 'confluenceTd aav-col-formatEnum');
-    const enumInfo = formatEnumInfo(node, field);
-    const enumValues = enumInfo.values; const enumNames = enumInfo.names;
-    let hasContent = false;
-    if (field.format) { cell.appendChild(element('div', 'aav-code', field.format)); hasContent = true; }
-    if (enumValues.length) {
-      const details = element('details', 'aav-details');
-      const preview = enumValues.slice(0, 4).map(valuesForSearch).join(', ') + (enumValues.length > 4 ? ', ...' : '');
-      details.appendChild(element('summary', 'aav-code', 'enum: ' + preview));
-      const list = element('div', 'aav-cell-list');
-      enumValues.forEach(function (value, index) {
-        list.appendChild(element('span', 'aav-code', valuesForSearch(value) + (index < enumNames.length ? ' — ' + valuesForSearch(enumNames[index]) : '')));
-      });
-      details.appendChild(list); cell.appendChild(details); hasContent = true;
+  function csvValue(rec,key) {
+    const {entry,m,row,raw} = rec;
+    switch (key) {
+      case 'channels.*': return entry.channelKey || '';
+      case 'channels.*.address': return sourceCell(entry.channel,'address');
+      case 'channels.*.x-recipients': return sourceCell(entry.channel,'x-recipients');
+      case 'messages.*': return m.channelMessageKey || '';
+      case 'schemas.*': return state.schemaNames.get(raw) || '';
+      case '../../required': return sourceCell(row.field.declaredBy,'required');
+      case 'properties.*': {
+        for (let r=row; r; r=r.parent) if (r.role === 'property') return r.key;
+        return '';
+      }
+      default: return sourceCell(raw,key);
     }
-    if (!hasContent) cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    return cell;
+  }
+  function csvText(records, columns) {
+    const line = values => values.map(v => /[";\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v).join(';');
+    return '\uFEFF' + [line(columns), ...records.map(rec => line(columns.map(key => csvValue(rec,key))))].join('\r\n');
+  }
+  function saveFile(text, format, suffix, original = false) {
+    const name = ['AsyncAPI',state.model?.version,suffix].filter(Boolean).join('-').replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(0,155);
+    const blob = new Blob([text],{type:format === 'csv' ? 'text/csv;charset=utf-8' : 'application/yaml;charset=utf-8'});
+    const url = URL.createObjectURL(blob), a = element('a');
+    a.href=url; a.download=original ? ATTACHMENT_NAME : name+'.'+format; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function renderMinMax(field) {
-    const cell = element('td', 'confluenceTd aav-col-minMax'); const list = element('div', 'aav-cell-list');
-    MIN_MAX_KEYS.forEach(function (key) {
-      if (hasOwn(field.constraints, key)) list.appendChild(element('span', 'aav-code', key + ': ' + valuesForSearch(field.constraints[key])));
-    });
-    if (list.childNodes.length) cell.appendChild(list); else cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    return cell;
+  function control(label, input, cls = '', body = input) {
+    const wrap = element('div', 'aav-control ' + cls), lab = element('label', '', label);
+    lab.htmlFor = input.id; wrap.append(lab, body); return wrap;
   }
-
-  function renderPropertyDescription(node, field) {
-    const cell = element('td', 'confluenceTd aav-col-description'); let hasContent = false;
-    if (field.description) { cell.appendChild(element('div', '', field.description)); hasContent = true; }
-    if (field.examples.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Примеры (' + field.examples.length + ')'));
-      field.examples.forEach(function (example) { details.appendChild(element('pre', 'aav-json aav-code', stringify(example, true))); });
-      cell.appendChild(details); hasContent = true;
+  function searchBox(id, label, placeholder) {
+    const el = element('input', 'aav-input'); el.id = id; el.type = 'search';
+    el.setAttribute('aria-label', label); el.placeholder = placeholder; el.autocomplete = 'off';
+    const box = element('div', 'aav-searchbox'); box.append(icon('search'), el); return {box, el};
+  }
+  function select(id, options) {
+    const el = element('select', 'aav-select'); el.id = id;
+    options.forEach(([value,text]) => { const o = element('option', '', text); o.value = value; el.append(o); });
+    return el;
+  }
+  function dialogFrame(title) {
+    const dialog = ui.dialog; dialog.replaceChildren(); dialog.classList.remove('aav-export');
+    const header = element('div', 'aav-dialog-head'), h = element('h2','',title);
+    h.id = 'aav-dialog-title'; dialog.setAttribute('aria-labelledby',h.id);
+    const close = button('', 'close', () => dialog.close());
+    close.title = 'Закрыть'; close.setAttribute('aria-label','Закрыть');
+    header.append(h, close); dialog.append(header); return dialog;
+  }
+  function openColumns() {
+    const dialog = dialogFrame('Столбцы таблицы'), grid = element('div', 'aav-results aav-column-options');
+    const boxes = new Map();
+    for (const [key,label] of TABLE_COLUMNS) {
+      const row = element('label'), box = element('input'); box.type = 'checkbox'; box.checked = state.columns.has(key);
+      box.disabled = key === 'property'; boxes.set(key, box);
+      box.addEventListener('change', () => { if (box.checked) state.columns.add(key); else state.columns.delete(key); renderTables(); });
+      row.append(box, label); grid.append(row);
     }
-    const extensionKeys = Object.keys(field.extensions);
-    if (extensionKeys.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Расширения (' + extensionKeys.length + ')'));
-      extensionKeys.forEach(function (key) { addMeta(details, key, field.extensions[key], true); });
-      cell.appendChild(details); hasContent = true;
-    }
-    node.errors.forEach(function (message) { cell.appendChild(element('div', 'aav-warning', message)); hasContent = true; });
-    if (node.recursiveRef) { cell.appendChild(element('div', 'aav-warning', 'recursive reference')); hasContent = true; }
-    if (!hasContent) cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    return cell;
+    const foot = element('div','aav-dialog-foot');
+    foot.append(button('По умолчанию', null, () => {
+      state.columns = new Set(DEFAULT_TABLE_COLUMNS); boxes.forEach((b,k) => {b.checked = state.columns.has(k);}); renderTables();
+    }), button('Готово', null, () => dialog.close()));
+    dialog.append(grid, foot); dialog.showModal();
+  }
+  function exportGroup(title) {
+    const group = element('details','aav-export-group'), heading = element('summary','',title), body = element('div');
+    group.append(heading,body); return {group,heading,body};
   }
 
-  function renderTableExtra(node, field) {
-    const cell = element('td', 'aav-col-extra');
-    let hasContent = false;
-    if (field.examples.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Примеры (' + field.examples.length + ')'));
-      field.examples.forEach(function (example) { details.appendChild(element('pre', 'aav-json aav-code', stringify(example, true))); });
-      cell.appendChild(details); hasContent = true;
+  // Массовое действие охватывает все совпадения, включая ещё не выведенные на экран.
+  function exportChecklist(id, title, options, isOn, setOn, changed, config = {}) {
+    const {group,heading,body} = exportGroup(title), bar = element('div','aav-export-tools');
+    const search = searchBox('aav-export-'+id,'Поиск — '+title,'Найти…'), count = element('div','aav-export-count');
+    const meta = element('div','aav-check-meta'); meta.append(count);
+    const list = element('div','aav-export-items'); let found = options, limit = 60;
+    const entries = options.map(o => ({...o,search:searchText([o.label,o.note,o.description])}));
+    function bulkButton(on, label) {
+      const b=button('',on?'selectAll':'deselectAll',() => bulk(on),'aav-bulk');
+      b.title=label; b.setAttribute('aria-label',label); return b;
     }
-    const extensionKeys = Object.keys(field.extensions);
-    if (extensionKeys.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Расширения (' + extensionKeys.length + ')'));
-      extensionKeys.forEach(function (key) { addMeta(details, key, field.extensions[key], true); });
-      cell.appendChild(details); hasContent = true;
+    const add = bulkButton(true,'Выбрать найденные'), remove = bulkButton(false,'Снять найденные');
+    search.el.value=config.query || '';
+    function counts() {
+      const n = options.reduce((sum,o) => sum + Number(isOn(o.value)),0);
+      heading.textContent = title+' · '+n+' из '+options.length;
+      count.textContent = 'Найдено: '+found.length;
+      add.disabled=!found.some(o => !isOn(o.value)); remove.disabled=!found.some(o => isOn(o.value));
+      if (config.preset) config.preset.sync();
     }
-    node.errors.forEach(function (message) { cell.appendChild(element('div', 'aav-warning', message)); hasContent = true; });
-    if (node.recursiveRef) { cell.appendChild(element('div', 'aav-warning', 'recursive reference')); hasContent = true; }
-    if (!hasContent) cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    return cell;
+    function draw() {
+      const terms = words(search.el.value); found = entries.filter(o => matches(o.search,terms));
+      const frag = document.createDocumentFragment();
+      for (const o of found.slice(0,limit)) {
+        const label = element('label'), box = element('input'), copy = element('span','',o.label);
+        box.type='checkbox'; box.checked=isOn(o.value);
+        box.addEventListener('change',() => { setOn(o.value,box.checked); counts(); changed(); });
+        if (o.note) copy.append(element('small','',o.note));
+        label.append(box,copy); frag.append(label);
+      }
+      if (!found.length) frag.append(element('span','aav-export-note','Нет совпадений.'));
+      if (found.length>limit) frag.append(button('Показать ещё',null,() => { limit+=60; draw(); }));
+      list.replaceChildren(frag); counts();
+    }
+    function bulk(on) { found.forEach(o => setOn(o.value,on)); draw(); changed(); }
+    search.el.addEventListener('input',() => { limit=60; config.onQuery?.(search.el.value); draw(); list.scrollTop=0; });
+    bar.append(search.box,add,remove);
+    if (config.preset) { meta.append(config.preset.label); config.preset.select.addEventListener('change',() => {config.preset.apply(); draw(); changed();}); }
+    body.append(bar,meta,list); draw(); return group;
   }
 
-  function updateTableVisibility(table) {
-    const expanded = new Map();
-    table.querySelectorAll('.aav-field-row').forEach(function (row) {
-      const button = row.querySelector('.aav-disclosure');
-      expanded.set(row.dataset.rowId, !button || button.getAttribute('aria-expanded') === 'true');
-    });
-    table.querySelectorAll('.aav-field-row').forEach(function (row) {
-      const ancestors = row.dataset.ancestors ? row.dataset.ancestors.split(',') : [];
-      row.hidden = ancestors.some(function (id) { return expanded.get(id) === false; });
-    });
-  }
-
-  function setAllExpansion(container, expanded) {
-    container.querySelectorAll('.aav-disclosure').forEach(function (button) { button.setAttribute('aria-expanded', expanded ? 'true' : 'false'); });
-    container.querySelectorAll('details').forEach(function (details) { details.open = expanded; });
-    container.querySelectorAll('.aav-fields-table').forEach(updateTableVisibility);
-  }
-
-  function displayFieldType(node, field) {
-    if (field.type === 'array') {
-      const items = node.itemSchema;
-      if (!items) return 'array';
-      const itemField = effectiveField(items);
-      if (itemField.enumValues.length) return 'array<' + (itemField.type ? itemField.type + ' · enum' : 'enum') + '>';
-      if (items.ref) return 'array<' + refName(items.ref) + '>';
-      return 'array<' + (itemField.type || 'object') + '>';
+  function exportScope(model, current, initialMode, changed) {
+    const root=element('div','aav-export-scope'), scopeBox=element('div','aav-export-scope');
+    const modes=element('fieldset','aav-export-modes'), tabs=element('div','aav-mode-tabs');
+    modes.append(element('legend','','Что выгрузить'),tabs);
+    let mode=initialMode, topicQuery='';
+    const hasTopics=!!model.topics.length, sourceEntries=hasTopics?model.topics:model.standalone;
+    for (const [value,text] of [['all','Все'],['current',current?.kind==='schema'?'Текущая':'Текущий'],['filter','По отбору']]) {
+      if (value==='current' && !current) continue;
+      const label=element('label'), radio=element('input'); radio.type='radio'; radio.name='aav-export-mode'; radio.value=value;
+      radio.checked=value===mode;
+      radio.addEventListener('change',()=>{ if (radio.checked) { mode=value; render(); changed(); } });
+      label.append(radio,element('span','',text)); tabs.append(label);
     }
-    if (field.enumValues.length) return field.type ? field.type + ' · enum' : 'enum';
-    if (node.ref) return refName(node.ref);
-    return field.type || '';
-  }
-
-  function renderFieldDescription(node, field) {
-    const cell = element('td', 'confluenceTd aav-col-description'); let hasContent = false;
-    if (field.title) { cell.appendChild(element('span', 'aav-cell-title', field.title)); hasContent = true; }
-    if (field.description) { cell.appendChild(element('div', '', field.description)); hasContent = true; }
-    const metadata = element('div', 'aav-cell-metadata');
-    if (node.deprecated) metadata.appendChild(badge('deprecated', 'deprecated'));
-    Object.keys(field.constraints).forEach(function (key) { metadata.appendChild(badge(key + ': ' + valuesForSearch(field.constraints[key]))); });
-    if (field.hasDefault) metadata.appendChild(badge('default: ' + stringify(field.defaultValue, false)));
-    const refTargetsEnum = node.resolvedNode && node.resolvedNode.enumValues.length > 0;
-    if (node.ref && !refTargetsEnum) metadata.appendChild(element('span', 'aav-code', '$ref: ' + node.ref));
-    if (node.allOfRefs.length) metadata.appendChild(element('span', 'aav-code', 'allOf: ' + node.allOfRefs.join(' | ')));
-    if (metadata.childNodes.length) { cell.appendChild(metadata); hasContent = true; }
-    if (field.enumValues.length) {
-      const details = element('details', 'aav-details');
-      const preview = field.enumValues.slice(0, 4).map(valuesForSearch).join(', ') + (field.enumValues.length > 4 ? ', ...' : '');
-      details.appendChild(element('summary', 'aav-code', 'Enum: ' + preview));
-      const list = element('div', 'aav-cell-list');
-      field.enumValues.forEach(function (value, index) {
-        list.appendChild(element('span', 'aav-code', valuesForSearch(value) + (index < field.enumNames.length ? ' — ' + valuesForSearch(field.enumNames[index]) : '')));
-      });
-      details.appendChild(list); cell.appendChild(details); hasContent = true;
+    const saved=state.exportFilter?.recipient===state.recipient ? state.exportFilter : null;
+    const recipients=new Set(saved?.recipients || (state.recipient?[state.recipient]:[])), omitted=new Set(saved?.omitted);
+    const recipientOptions = model.recipients.map(r=>({value:'+'+r,label:r}));
+    if (model.topics.some(e=>!e.recipients.length)) recipientOptions.push({value:'-',label:'Без получателя'});
+    function eligibleEntries() {
+      return !hasTopics || !recipients.size ? sourceEntries : model.topics.filter(e =>
+        e.recipients.length ? e.recipients.some(r=>recipients.has('+'+r)) : recipients.has('-'));
     }
-    if (field.xTopics.length) {
-      const topics = element('div', 'aav-meta-row'); topics.appendChild(element('strong', '', 'Topics: '));
-      field.xTopics.forEach(function (address, index) {
-        if (index) topics.appendChild(document.createTextNode(', '));
-        const known = state.document.topicIndex.get(String(address));
-        if (known) {
-          const link = element('a', 'aav-link', topicDisplay(known));
-          link.href = topicHref(known.address); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.title = known.address; topics.appendChild(link);
-        } else {
-          const text = element('span', '', shortTopicName(address) + ' (not channel)'); text.title = String(address); topics.appendChild(text);
+    function selectedEntries() {
+      if (mode==='current') return current ? [current] : [];
+      if (mode==='all') return sourceEntries;
+      return eligibleEntries().filter(e=>!omitted.has(e));
+    }
+    function render() {
+      scopeBox.replaceChildren();
+      if (mode==='current') scopeBox.append(element('div','aav-code',current.key));
+      if (mode!=='filter') return;
+      const lists=element('div','aav-export-settings');
+      function drawTopics() {
+        const options=eligibleEntries().map(e=>({value:e,label:e.key,
+          note:[e.title||e.description,...e.recipients].filter(Boolean).join(' · '),description:e.search}));
+        const topics=exportChecklist('topics',hasTopics?'Топики':'Схемы',options,e=>!omitted.has(e),
+          (e,on)=>{if(on) omitted.delete(e); else omitted.add(e);},changed,{query:topicQuery,onQuery:q=>{topicQuery=q;}});
+        topics.open=true; lists.replaceChildren(topics);
+      }
+      if (hasTopics && model.recipients.length) {
+        const picks=element('fieldset','aav-recipient-picks'), chips=element('div','aav-pick-chips');
+        picks.append(element('legend','','Получатели'),chips);
+        const buttons=new Map();
+        function paintChips() {
+          buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k ? recipients.has(k) : !recipients.size)));
         }
-      });
-      cell.appendChild(topics); hasContent = true;
+        for (const {value,label} of [{value:'',label:'Все получатели'},...recipientOptions]) {
+          const b=button(label,'check',()=>{
+            if (!value) recipients.clear();
+            else if (recipients.has(value)) recipients.delete(value);
+            else recipients.add(value);
+            if (recipients.size===recipientOptions.length) recipients.clear();
+            omitted.clear(); paintChips(); drawTopics(); changed();
+          },'aav-pick-chip');
+          buttons.set(value,b); chips.append(b);
+        }
+        paintChips(); scopeBox.append(picks,element('p','aav-export-note','При выборе получателей отмечаются все их топики. Ненужные топики можно снять ниже.'));
+      }
+      drawTopics(); scopeBox.append(lists);
     }
-    if (field.examples.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Примеры (' + field.examples.length + ')'));
-      field.examples.forEach(function (example) { details.appendChild(element('pre', 'aav-json aav-code', stringify(example, true))); });
-      cell.appendChild(details); hasContent = true;
+    function remember() {
+      if (mode==='filter') state.exportFilter={recipient:state.recipient,recipients:new Set(recipients),omitted:new Set(omitted)};
     }
-    const extensionKeys = Object.keys(field.extensions);
-    if (extensionKeys.length) {
-      const details = element('details', 'aav-details'); details.appendChild(element('summary', '', 'Расширения (' + extensionKeys.length + ')'));
-      extensionKeys.forEach(function (key) { addMeta(details, key, field.extensions[key], true); });
-      cell.appendChild(details); hasContent = true;
-    }
-    node.errors.forEach(function (message) { cell.appendChild(element('div', 'aav-warning', message)); hasContent = true; });
-    if (node.recursiveRef) { cell.appendChild(element('div', 'aav-warning', '↳ ' + refName(node.ref) + ' (recursive reference)')); hasContent = true; }
-    if (!hasContent) cell.appendChild(element('span', 'aav-cell-empty', '—'));
-    return cell;
+    root.append(modes,scopeBox); render();
+    return {element:root,get mode(){return mode;},entries:selectedEntries,remember};
   }
 
-  function renderFieldsTable(schema, query, forceVisible) {
-    const rows = buildFieldRows(schema, query, forceVisible);
-    const filtersActive = !!query || state.requiredFilter !== 'all' || state.deprecatedFilter !== 'all';
-    const wrap = element('div', 'aav-table-wrap');
-    const table = element('table', 'aav-fields-table confluenceTable');
-    const head = document.createElement('thead'); const headRow = document.createElement('tr');
-    const columns = selectedTableColumns();
-    columns.forEach(function (column) { headRow.appendChild(element('th', 'confluenceTh aav-col-' + column[0], column[1])); });
-    head.appendChild(headRow); table.appendChild(head);
-    const body = document.createElement('tbody');
-    if (!rows.length) {
-      const emptyRow = document.createElement('tr'); const emptyCell = element('td', 'aav-empty', query ? 'Совпадений среди полей не найдено.' : 'Schema не содержит properties.');
-      emptyCell.colSpan = columns.length; emptyRow.appendChild(emptyCell); body.appendChild(emptyRow);
+  function openExport(format) {
+    const csv = format === 'csv', model = state.model, current = state.entry;
+    const dialog = dialogFrame('Экспорт '+format.toUpperCase()); dialog.classList.add('aav-export');
+    const body=element('div','aav-export-body'), settings=element('div','aav-export-settings');
+    const scope=exportScope(model,current,csv && current?'current':'all',refreshData);
+    const queries={};
+    function listConfig(id) { return {query:queries[id],onQuery:v=>{queries[id]=v;}}; }
+    const excludedRows = new Set(), columnChoices = new Map();
+    const viewKeys = new Set([...state.columns].flatMap(k => CSV_VIEW_KEYS[k] || [k]));
+    for (const k of ['channels.*.address','channels.*.x-recipients','messages.*','schemas.*','properties.*']) viewKeys.add(k);
+    const columnOn = k => columnChoices.get(k) ?? viewKeys.has(k);
+    const foot = element('div','aav-dialog-foot aav-export-foot'), status = element('span','aav-export-count');
+    status.setAttribute('role','status');
+    const error = element('div','aav-warning'); error.setAttribute('role','alert'); error.hidden=true;
+    const save = button('Скачать '+format.toUpperCase(),'download',download,'aav-save');
+    const actions = element('div','aav-actions'); actions.append(button('Отмена',null,() => dialog.close()),save);
+    foot.append(status,actions);
+    let entries=[], records=[], columns=[], groups=null, preview=null;
+    const fieldFilter=element('label'), toggle=element('input'); toggle.type='checkbox'; toggle.checked=true;
+    toggle.addEventListener('change',refreshData); fieldFilter.append(toggle,' Использовать текущий отбор полей');
+    const includedRows = () => records.filter(rec => !excludedRows.has(rec.row));
+    const includedCols = () => columns.filter(columnOn);
+    function paintPreview() {
+      if (!preview?.group.open) return;
+      const table = element('table'), cols = includedCols(), rows = includedRows().slice(0,3);
+      const h = table.createTHead().insertRow(); cols.forEach(k => h.append(element('th','aav-code',k)));
+      const b = table.createTBody();
+      for (const rec of rows) {
+        const tr = b.insertRow();
+        for (const k of cols) { const v=csvValue(rec,k); tr.append(element('td','',v.length>120 ? v.slice(0,120)+'…' : v)); }
+      }
+      preview.body.replaceChildren(table);
     }
-    rows.forEach(function (rowModel) {
-      const node = rowModel.node; const field = effectiveField(node);
-      const row = element('tr', 'aav-field-row' + (node.required ? ' aav-required' : '') + (node.deprecated ? ' aav-deprecated' : ''));
-      row.dataset.rowId = rowModel.id; row.dataset.ancestors = rowModel.ancestors.join(',');
-      const fieldCell = element('td', 'confluenceTd aav-col-property'); const main = element('div', 'aav-field-main');
-      const indent = element('span', 'aav-field-indent'); indent.style.width = (rowModel.depth * 16) + 'px'; main.appendChild(indent);
-      if (rowModel.hasChildren) {
-        const disclosure = element('button', 'aav-disclosure'); disclosure.type = 'button';
-        disclosure.setAttribute('aria-label', 'Показать или скрыть вложенные поля'); disclosure.setAttribute('aria-expanded', filtersActive ? 'true' : 'false');
-        disclosure.addEventListener('click', function () {
-          disclosure.setAttribute('aria-expanded', disclosure.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
-          updateTableVisibility(table);
+    function updateSummary() {
+      const n = entries.length;
+      if (csv) {
+        const r=includedRows().length,c=includedCols().length;
+        const topics=entries.filter(e=>e.kind === 'topic').length;
+        status.textContent = 'Топиков: '+topics+(n>topics?' · Схем без топика: '+(n-topics):'')+' · Строк: '+r+' · Столбцов: '+c;
+        save.disabled = !r || !c; paintPreview();
+      } else if (scope.mode === 'all') {
+        status.textContent = 'Исходный файл без изменений'; save.disabled = false;
+      } else {
+        const size = k => groups?.get(k)?.keep.size || 0;
+        status.textContent = 'Топиков: '+size('channels')+' · Операций: '+size('operations')+' · Сообщений: '+size('components/messages')+' · Схем: '+size('components/schemas');
+        save.disabled = !n || !groups;
+      }
+    }
+    function refreshData() {
+      const oldOpen = [...settings.querySelectorAll('details')].map(el => el.open);
+      settings.replaceChildren(); error.hidden=true; entries=scope.entries(); preview=null; groups=null;
+      fieldFilter.hidden=!(csv && scope.mode==='current' && isFiltering());
+      if (csv) {
+        records=csvData(entries, scope.mode === 'current' && toggle.checked); columns=csvColumns(records);
+        const rowOptions=records.map(rec => ({value:rec.row,label:rec.row.path || rec.row.key,
+          note:[rec.entry.key,rec.entry.messages.length>1 ? rec.m.name : '',rec.raw.title].filter(Boolean).join(' · ')}));
+        const rows=exportChecklist('fields','Поля схемы',rowOptions,r=>!excludedRows.has(r),
+          (r,on)=>{ if (on) excludedRows.delete(r); else excludedRows.add(r); },updateSummary,listConfig('fields'));
+        const captions = {'channels.*':'Ключ канала','channels.*.address':'Адрес топика','channels.*.x-recipients':'Полный список получателей канала',
+          'messages.*':'Ключ сообщения в канале','schemas.*':'Ключ схемы в components.schemas','properties.*':'Имя свойства из YAML',
+          '../../required':'Исходный список required у объекта, объявившего поле'};
+        const preset=select('aav-column-preset',[['custom','Свой набор'],['view','Как в таблице'],['all','Все исходные ключи']]);
+        preset.options[0].disabled=true;
+        const label=element('label','aav-check-preset aav-export-count','Столбцы'); label.append(preset);
+        const cols=exportChecklist('columns','Столбцы CSV',columns.map(k=>({value:k,label:k,note:captions[k]})),columnOn,
+          (k,on)=>columnChoices.set(k,on),updateSummary,{...listConfig('columns'),preset:{label,select:preset,
+            sync:()=>{ preset.value=columns.every(k=>columnOn(k)===viewKeys.has(k))?'view':columns.every(columnOn)?'all':'custom'; },
+            apply:()=>{ columnChoices.clear(); if (preset.value==='all') columns.forEach(k=>columnChoices.set(k,true)); }
+          }});
+        preview=exportGroup('Предпросмотр первых трёх строк'); preview.body.classList.add('aav-export-preview');
+        preview.group.addEventListener('toggle',paintPreview);
+        [rows,cols,preview.group].forEach((el,i) => { el.open=!!oldOpen[i]; settings.append(el); });
+      } else if (scope.mode !== 'all' && entries.length) {
+        try { groups=yamlSelection(state.raw,entries); }
+        catch (e) { error.hidden=false; error.textContent='Не удалось собрать зависимости. '+e.message; }
+      }
+      updateSummary();
+    }
+    function download() {
+      try {
+        const original = !csv && scope.mode==='all';
+        const text = csv ? csvText(includedRows(),includedCols()) : original ? state.source : sliceYaml(state.source,state.raw,state.layout,groups);
+        const suffix = original ? '' : entries.length===1 ? entries[0].key : 'selection-'+entries.length;
+        saveFile(text,format,suffix,original); scope.remember(); dialog.close();
+      } catch (e) { error.hidden=false; error.textContent='Не удалось подготовить файл. '+e.message; error.scrollIntoView({block:'nearest'}); }
+    }
+    const note = element('p','aav-export-note',csv ?
+      'В строках — поля схемы, в столбцах — исходные ключи и значения YAML.' :
+      '«Все» скачивает исходный файл целиком. Для выборки сохраняются выбранные топики, их операции, сообщения и используемые типы.');
+    body.append(note,scope.element,fieldFilter,settings,error); dialog.append(body,foot);
+    refreshData(); dialog.showModal();
+  }
+
+  function resultButton(main, sub, symbol, action, current = false) {
+    const b = element('button','aav-result'); b.type = 'button';
+    const copy = element('span','aav-result-copy');
+    copy.append(element('strong','',main), element('small','',sub)); b.append(icon(current ? 'check' : symbol), copy);
+    if (current) b.setAttribute('aria-current','true');
+    b.addEventListener('click', action); return b;
+  }
+  function openNavigator(global) {
+    const dialog = dialogFrame(global ? 'Поиск по спецификации' : 'Выбор топика или схемы');
+    const controls = element('div','aav-dialog-controls');
+    const search = searchBox('aav-navigator-search', global ? 'Поиск по спецификации' : 'Найти топик или схему',
+      global ? 'Название поля, описание, значение, адрес…' : 'Название или адрес…');
+    const hint = element('div','aav-dialog-hint'); hint.setAttribute('role','status');
+    const results = element('div','aav-results'), entries = availableEntries();
+    const scope = state.recipient ? ' · Получатель: ' + ui.recipient.selectedOptions[0].textContent : '';
+    controls.append(search.box, hint); dialog.append(controls, results);
+    let limit = 40;
+    function go(entry, row) {
+      dialog.close(); chooseEntry(entry, true, row);
+      if (row) {
+        const tr = ui.rowElements.get(row);
+        if (tr) { tr.focus({preventScroll:true}); tr.scrollIntoView({block:'center', inline:'nearest'}); }
+      } else ui.picker.focus({preventScroll:true});
+    }
+    function draw() {
+      const terms = words(search.el.value), fragment = document.createDocumentFragment();
+      let count = 0, lastGroup = null;
+      function hit(group, title, caption, symbol, entry, row) {
+        count++;
+        if (count > limit) return;
+        if (group !== lastGroup) { fragment.append(element('div','aav-result-group',group)); lastGroup = group; }
+        fragment.append(resultButton(title, caption, symbol, () => go(entry, row), !global && entry === state.entry));
+      }
+      if (!global || terms.length) for (const entry of entries) {
+        if (!global) {
+          if (!matches(entry.search, terms)) continue;
+          hit(entry.kind === 'topic' ? 'Топики' : 'Схемы без топика', entry.title,
+            [entry.key, entry.recipients.join(', ')].filter(Boolean).join(' · '), 'layers', entry);
+        } else {
+          const group = entry.title + ' · ' + entry.key;
+          if (matches(entry.search, terms) || entry.messages.some(m => terms.every(t => entry.search.includes(t) || m.search.includes(t)))) {
+            hit(group, entry.kind === 'topic' ? 'Открыть топик' : 'Открыть схему', entry.key, 'layers', entry);
+          }
+          for (const m of entry.messages) {
+            const fieldTerms = terms.filter(t => !entry.search.includes(t) && !m.search.includes(t));
+            for (const row of m.rows) if (matches(row.search, fieldTerms.length ? fieldTerms : terms)) {
+              const caption = [entry.messages.length > 1 ? m.name : '', fieldTitle(row.field), row.field.description]
+                .filter((v,i,parts) => v && parts.indexOf(v) === i).join(' · ');
+              hit(group, row.path || row.key, caption || typeText(row.field), 'field', entry, row);
+            }
+          }
+        }
+      }
+      hint.textContent = (global && !terms.length ? 'Поиск по топикам, сообщениям и полям' : 'Найдено: ' + count) + scope;
+      if (!count) fragment.append(element('div','aav-empty', global && !terms.length
+        ? 'Введите запрос. Из результата можно перейти прямо к полю.'
+        : 'Совпадений нет. Попробуйте другое название или адрес.'));
+      if (count > limit) {
+        const more = button('Показать ещё (' + (count - limit) + ')', 'down', () => {
+          const previous = limit; limit += 40; draw(); results.querySelectorAll('.aav-result')[previous]?.focus();
         });
-        main.appendChild(disclosure);
-      } else main.appendChild(element('span', 'aav-disclosure-spacer'));
-      const label = element('span', 'aav-field-label');
-      label.title = node.path;
-      label.appendChild(element('span', 'aav-field-code aav-code', node.name + (field.type === 'array' ? '[]' : '')));
-      if (displayTitle(field)) label.appendChild(element('span', 'aav-field-title', displayTitle(field)));
-      main.appendChild(label); fieldCell.appendChild(main);
-      columns.forEach(function (column) {
-        const key = column[0];
-        if (key === 'property') row.appendChild(fieldCell);
-        else if (key === 'description') row.appendChild(renderPropertyDescription(node, field));
-        else if (key === 'type') row.appendChild(renderPropertyType(node, field));
-        else if (key === 'formatEnum') row.appendChild(renderFormatEnum(node, field));
-        else if (key === 'enum') row.appendChild(renderTableEnum(field));
-        else if (key === 'topics') row.appendChild(renderTableTopics(field));
-        else if (key === 'minMax') row.appendChild(renderMinMax(field));
-        else if (key === 'format') row.appendChild(tableCell('aav-col-value', field.format, true));
-        else if (key === 'ref') row.appendChild(tableCell('aav-col-value', node.ref, true));
-        else if (key === 'allOf') row.appendChild(tableCell('aav-col-value', node.allOfRefs.join(' | '), true));
-        else if (key === 'enumNames') row.appendChild(tableCell('aav-col-value', field.enumNames.map(valuesForSearch).join(' | '), true));
-        else if (key === 'required') row.appendChild(tableCell('aav-col-value', node.required ? 'Да' : 'Нет'));
-        else if (key === 'deprecated') row.appendChild(tableCell('aav-col-value', node.deprecated ? 'Да' : 'Нет'));
-        else if (key === 'default') row.appendChild(tableCell('aav-col-value', field.hasDefault ? stringify(field.defaultValue, false) : '', true));
-        else row.appendChild(tableCell('aav-col-value', hasOwn(field.constraints, key) ? field.constraints[key] : '', true));
-      });
-      body.appendChild(row);
-    });
-    table.appendChild(body); wrap.appendChild(table); updateTableVisibility(table); return wrap;
-  }
-
-  function appendPayloadInfo(topicHeader, message, includeSummary) {
-    const schema = message.schema; const field = effectiveField(schema);
-    if (includeSummary) {
-      const metadata = element('div', 'aav-topic-payload-meta');
-      if (field.title) metadata.appendChild(element('span', 'aav-topic-payload-title', field.title));
-      if (field.type) metadata.appendChild(badge(field.type));
-      if (field.format) metadata.appendChild(badge(field.format));
-      metadata.appendChild(element('span', '', buildFieldRows(schema, '', true, true).length + ' полей'));
-      topicHeader.appendChild(metadata);
-      if (field.description) topicHeader.appendChild(element('p', 'aav-description', field.description));
+        fragment.append(more);
+      }
+      results.replaceChildren(fragment);
     }
-    const rootEnum = renderEnum(schema); if (rootEnum) topicHeader.appendChild(rootEnum);
-    const rootExamples = renderExamples(schema); if (rootExamples) topicHeader.appendChild(rootExamples);
-    const rootExtensions = renderExtensions(schema); if (rootExtensions) topicHeader.appendChild(rootExtensions);
-    schema.errors.forEach(function (messageText) { topicHeader.appendChild(element('div', 'aav-warning', messageText)); });
+    search.el.addEventListener('input', () => { limit = 40; draw(); results.scrollTop = 0; });
+    function keyNavigation(event) {
+      const buttons = [...results.querySelectorAll('.aav-result')], i = buttons.indexOf(event.target);
+      if (event.key === 'Enter' && event.target === search.el && buttons.length) {
+        event.preventDefault(); buttons[0].click();
+      } else if (['ArrowDown','ArrowUp'].includes(event.key) && buttons.length) {
+        event.preventDefault(); const next = event.key === 'ArrowDown' ? Math.min(i + 1, buttons.length - 1) : i - 1;
+        (next < 0 ? search.el : buttons[next]).focus();
+      }
+    }
+    controls.addEventListener('keydown', keyNavigation); results.addEventListener('keydown', keyNavigation);
+    draw(); dialog.showModal(); search.el.focus();
   }
 
-  function renderTopic() {
-    const content = state.elements.content; content.replaceChildren();
-    const topic = state.topic;
-    if (!topic) {
-      const requested = readUrlState();
-      content.appendChild(element('div', 'aav-state aav-error', requested ? 'Топик не найден: ' + requested : 'Выберите топик.'));
-      state.elements.exportButton.disabled = true;
+
+  function resetFilters() {
+    for (const k of ['query','required','nullable','deprecated']) { state[k] = ''; ui[k].value = ''; }
+  }
+  function defaultExpansion() {
+    state.expanded.clear();
+    state.entry?.messages.forEach(m => m.rows.forEach(r => {
+      if (r.field.item && r.field.item.type !== 'object') state.expanded.add(r);
+    }));
+  }
+  function renderSummary() {
+    const entry = state.entry;
+    ui.summary.replaceChildren();
+    const model = state.model;
+    ui.catalogLabel.textContent = state.recipient ? 'Топики получателя · ' + availableEntries().length + ' из ' + model.topics.length :
+      'Каталог · Топиков: ' + model.topics.length + (model.standalone.length ? ' · Схем без топика: ' + model.standalone.length : '');
+    ui.pickerText.textContent = entry ? entry.key : 'Выбрать топик или схему';
+    ui.picker.title = entry ? 'Сменить ' + entry.key : 'Открыть каталог';
+    ui.queryLabel.textContent = entry?.kind === 'schema' ? 'Поиск в схеме' : 'Поиск в топике';
+    if (!entry) {
+      ui.summary.append(element('p','aav-empty','Топик или схема не найдены. Выберите запись из каталога.'));
       return;
     }
-    state.elements.exportButton.disabled = false;
-    const header = element('section', 'aav-topic-header');
-    const primaryMessage = topic.messages[0];
-    const primaryField = primaryMessage ? effectiveField(primaryMessage.schema) : {};
-    header.appendChild(element('h2', '', topicDisplay(topic)));
-    const fieldCount = topic.messages.reduce(function (total, message) {
-      return total + buildFieldRows(message.schema, '', true, true).length;
-    }, 0);
-    const context = [topic.address];
-    if (primaryField.type) context.push(primaryField.type);
-    if (primaryField.format) context.push(primaryField.format);
-    context.push(fieldCount + ' полей');
-    header.appendChild(element('div', 'aav-context aav-code', context.join(' · ')));
-    if (primaryField.description || topic.description) header.appendChild(element('p', 'aav-description', primaryField.description || topic.description));
-    topic.messages.forEach(function (message, index) { appendPayloadInfo(header, message, index > 0); });
-    content.appendChild(header);
-    const tree = element('section', 'aav-tree');
-    topic.errors.forEach(function (message) { tree.appendChild(element('div', 'aav-warning', message)); });
-    let renderedCount = 0;
-    topic.messages.forEach(function (message) {
-      const contextMatch = messageOwnMatches(topic, message, state.query);
-      if (!contextMatch && !nodeMatches(message.schema, state.query)) return;
-      const section = element('section', 'aav-message');
-      const body = element('div', 'aav-message-body');
-      body.appendChild(renderFieldsTable(message.schema, state.query, contextMatch));
-      section.appendChild(body); tree.appendChild(section); renderedCount += 1;
-    });
-    if (!renderedCount) tree.appendChild(element('div', 'aav-empty', 'Совпадений не найдено.'));
-    content.appendChild(tree);
-  }
-
-  function selectTopic(address, updateUrl) {
-    state.topic = state.document.topicIndex.get(address) || null;
-    if (state.elements.topicInput) {
-      state.elements.topicInput.value = state.topic
-        ? state.elements.topicInputLabels.get(state.topic.address) || state.topic.displayName
-        : '';
+    const first = entry.messages[0], f = first?.field;
+    const eye = element('div','aav-eyebrow', entry.kind === 'topic' ? 'Схема сообщения' : 'Схема без топика');
+    const meta = element('div','aav-inline');
+    if (first) meta.append(element('span','aav-code',first.schemaName));
+    if (f?.type) meta.append(element('span','aav-type',f.type));
+    if (f?.nullable) meta.append(flag('null','null','Тело сообщения допускает null'));
+    if (f?.deprecated) meta.append(flag('Устарело','old','Схема устарела'));
+    meta.append(element('span','','Полей: ' + entry.fieldCount));
+    if (entry.kind === 'topic') {
+      meta.append(element('span','','Получатели:'));
+      if (entry.recipients.length) entry.recipients.forEach(r => meta.append(element('span','aav-chip',r)));
+      else meta.append(element('span','','не указаны'));
     }
-    if (state.topic && updateUrl) writeUrlState(state.topic.address);
-    renderTopic();
-  }
-
-  function renderApp(documentModel) {
-    state.document = documentModel; root.replaceChildren();
-    const titlebar = element('div', 'aav-titlebar');
-    const viewerTitle = [documentModel.title, documentModel.formatVersion ? 'v' + documentModel.formatVersion : ''].filter(Boolean).join(' · ');
-    titlebar.appendChild(element('h1', '', viewerTitle || 'AsyncAPI Schema Viewer'));
-    const exportButton = element('button', 'aav-button aav-button-primary', 'Экспорт CSV'); exportButton.type = 'button';
-    titlebar.appendChild(exportButton);
-    const toolbar = element('div', 'aav-toolbar');
-    const topicField = element('div', 'aav-field aav-topic-field');
-    const topicLabel = element('label', '', 'Топик *'); topicLabel.htmlFor = 'aav-topic-input';
-    const topicInput = element('input'); topicInput.id = 'aav-topic-input'; topicInput.type = 'search'; topicInput.required = true;
-    topicInput.placeholder = 'Выберите или найдите топик…'; topicInput.setAttribute('list', 'aav-topic-options');
-    topicInput.setAttribute('autocomplete', 'off'); topicInput.setAttribute('aria-label', 'Выбор и поиск топика');
-    const topicOptions = element('datalist'); topicOptions.id = 'aav-topic-options';
-    const displayNameCounts = new Map();
-    documentModel.topics.forEach(function (topic) {
-      displayNameCounts.set(topic.displayName, (displayNameCounts.get(topic.displayName) || 0) + 1);
-    });
-    const topicInputLabels = new Map();
-    documentModel.topics.forEach(function (topic) {
-      const inputLabel = displayNameCounts.get(topic.displayName) > 1
-        ? topic.displayName + ' — ' + topic.address
-        : topic.displayName;
-      topicInputLabels.set(topic.address, inputLabel);
-      const option = element('option'); option.value = inputLabel; option.label = topic.address; topicOptions.appendChild(option);
-    });
-    function topicFromInput(value) {
-      const normalized = String(value || '').trim().toLocaleLowerCase();
-      if (!normalized) return null;
-      return documentModel.topics.find(function (topic) {
-        return topic.address.toLocaleLowerCase() === normalized
-          || topicInputLabels.get(topic.address).toLocaleLowerCase() === normalized;
-      }) || null;
+    if (!state.localPreview) {
+      const permalink = element('a','aav-link', entry.kind === 'topic' ? 'Ссылка на топик' : 'Ссылка на схему');
+      permalink.href = entryUrl(entry); permalink.target = '_blank'; permalink.rel = 'noopener noreferrer'; meta.append(permalink);
     }
-    append(topicField, topicLabel, topicInput, topicOptions);
-    const searchField = element('div', 'aav-field');
-    const searchLabel = element('label', '', 'Поиск'); searchLabel.htmlFor = 'aav-search';
-    const search = element('input'); search.id = 'aav-search'; search.type = 'search'; search.placeholder = 'property, title, description, type, format, enum, topic…';
-    append(searchField, searchLabel, search);
-    function createStatusFilter(labelText, stateKey) {
-      const control = element('div', 'aav-status-filter');
-      const button = element('button', 'aav-status-filter-button', labelText); button.type = 'button';
-      const value = element('label', 'aav-status-filter-value');
-      const checkbox = element('input', 'aav-status-filter-checkbox'); checkbox.type = 'checkbox';
-      checkbox.checked = state[stateKey] !== 'no';
-      checkbox.setAttribute('role', 'switch');
-      checkbox.setAttribute('aria-label', labelText + ': значение отбора');
-      const switchTrack = element('span', 'aav-status-filter-switch');
-      const valueText = element('span', 'aav-status-filter-value-text');
-      let active = state[stateKey] !== 'all';
-      function update() {
-        const selectedValue = checkbox.checked ? 'yes' : 'no';
-        state[stateKey] = active ? selectedValue : 'all';
-        control.dataset.active = String(active);
-        control.dataset.filterValue = state[stateKey];
-        button.setAttribute('aria-pressed', String(active));
-        button.setAttribute('aria-label', labelText + ': отбор ' + (active ? 'включён' : 'отключён'));
-        valueText.textContent = checkbox.checked ? 'Да' : 'Нет';
-      }
-      button.addEventListener('click', function () {
-        active = !active;
-        update();
-        renderTopic();
-      });
-      checkbox.addEventListener('change', function () {
-        update();
-        if (active) renderTopic();
-      });
-      append(value, checkbox, switchTrack, valueText);
-      append(control, button, value);
-      update();
-      return { control: control, button: button, checkbox: checkbox, update: update };
+    ui.summary.append(eye, element(state.localPreview ? 'h2' : 'h3','aav-topic-title',entry.title), meta);
+    if (entry.description && entry.description !== entry.title) ui.summary.append(element('p','aav-description',entry.description));
+    if (f?.properties.size) ui.summary.append(...annotations(f));
+    entry.warnings.forEach(w => ui.summary.append(element('div','aav-warning',w)));
+  }
+  function chooseEntry(entry, updateUrl, target = null) {
+    state.entry = entry || null; state.target = target; resetFilters(); defaultExpansion();
+    for (let p = target?.parent; p; p = p.parent) state.expanded.add(p);
+    if (state.localPreview && entry && updateUrl && location.hash !== entryHash(entry)) history.replaceState(history.state, '', entryUrl(entry));
+    renderSummary(); renderTables();
+  }
+  function renderApp(model) {
+    state.model = model;
+    const hero = element('header','aav-hero'), brand = element('div','aav-brand'), mark = element('span','aav-brand-mark');
+    mark.append(icon('layers')); const heading = element('div'), titleLine = element('div','aav-version-line');
+    heading.append(element('div','aav-eyebrow','AsyncAPI ' + model.asyncapi + ' · Спецификация'));
+    titleLine.append(element(state.localPreview ? 'h1' : 'h2','aav-page-title',model.title));
+    if (model.version) titleLine.append(element('span','aav-version','v' + model.version));
+    heading.append(titleLine); brand.append(mark, heading);
+    const topActions = element('div','aav-actions');
+    topActions.append(button('Поиск по спецификации','search', () => openNavigator(true), 'aav-global'));
+    for (const format of ['csv','yaml']) {
+      const b = button('Скачать ' + format.toUpperCase(),'download', () => openExport(format));
+      b.setAttribute('aria-haspopup','dialog'); topActions.append(b);
     }
-    const requiredControl = createStatusFilter('Required', 'requiredFilter');
-    const deprecatedControl = createStatusFilter('Deprecated', 'deprecatedFilter');
-    const columnsControl = element('details', 'aav-columns');
-    columnsControl.appendChild(element('summary', 'aav-button', 'Колонки'));
-    const columnsList = element('div', 'aav-columns-list');
-    const columnCheckboxes = new Map();
-    TABLE_COLUMNS.forEach(function (column) {
-      const label = element('label');
-      const checkbox = element('input'); checkbox.type = 'checkbox'; checkbox.value = column[0];
-      checkbox.checked = state.tableColumns.has(column[0]);
-      if (column[0] === 'property') checkbox.disabled = true;
-      checkbox.addEventListener('change', function () {
-        if (checkbox.checked) state.tableColumns.add(column[0]);
-        else state.tableColumns.delete(column[0]);
-        renderTopic();
-      });
-      append(label, checkbox, element('span', '', column[1]));
-      columnsList.appendChild(label);
-      columnCheckboxes.set(column[0], checkbox);
+    hero.append(brand, topActions);
+    const nav = element('div','aav-nav');
+    ui.picker = element('button','aav-pick'); ui.picker.type = 'button'; ui.picker.id = 'aav-picker';
+    ui.picker.setAttribute('aria-haspopup','dialog'); ui.picker.setAttribute('aria-label','Выбрать топик или схему');
+    ui.pickerText = element('span','aav-code'); ui.picker.append(icon('list'),ui.pickerText,icon('down'));
+    ui.picker.addEventListener('click', () => openNavigator(false));
+    const pickControl = control('Каталог',ui.picker,'aav-picker-field');
+    ui.catalogLabel = pickControl.querySelector('label');
+    const recipientOptions = [['','Все получатели'], ...model.recipients.map(r => ['+' + r, r])];
+    if (model.topics.some(t => !t.recipients.length)) recipientOptions.push(['-','Без получателя']);
+    ui.recipient = select('aav-recipient', recipientOptions);
+    ui.recipient.disabled = !model.topics.length;
+    ui.recipient.addEventListener('change', () => {
+      state.recipient = ui.recipient.value; state.exportFilter=null; const entries = availableEntries();
+      if (!entries.includes(state.entry)) chooseEntry(entries[0], true);
+      else renderSummary();
     });
-    const resetColumns = element('button', 'aav-button aav-columns-reset', 'По умолчанию');
-    resetColumns.type = 'button';
-    resetColumns.addEventListener('click', function () {
-      state.tableColumns = new Set(DEFAULT_TABLE_COLUMNS);
-      columnCheckboxes.forEach(function (checkbox, key) { checkbox.checked = state.tableColumns.has(key); });
-      renderTopic();
-    });
-    columnsList.appendChild(resetColumns);
-    columnsControl.appendChild(columnsList);
-    const actions = element('div', 'aav-actions');
-    const expand = element('button', 'aav-button', 'Развернуть все'); expand.type = 'button';
-    const collapse = element('button', 'aav-button', 'Свернуть все'); collapse.type = 'button';
-    append(actions, expand, collapse); append(toolbar, topicField, searchField, requiredControl.control, deprecatedControl.control, columnsControl, actions);
-    const content = element('div', 'aav-content'); append(root, titlebar, toolbar, content);
-    state.elements = {
-      topicInput: topicInput, topicInputLabels: topicInputLabels,
-      search: search, requiredFilter: requiredControl.control,
-      deprecatedFilter: deprecatedControl.control, content: content, exportButton: exportButton
-    };
-
-    function clearCurrentTopicForSelection() {
-      if (!state.topic || topicInput.value !== topicInputLabels.get(state.topic.address)) return false;
-      topicInput.value = '';
-      return true;
+    nav.append(pickControl, control('Получатель',ui.recipient,'aav-recipient-field'));
+    ui.summary = element('section','aav-summary');
+    const workbench = element('div','aav-workbench'), sectionHead = element('div','aav-section-head'), actions = element('div','aav-actions');
+    ui.expand = button('Развернуть всё','expand', () => setExpansion(true));
+    ui.collapse = button('Свернуть всё','collapse', () => setExpansion(false));
+    actions.append(ui.expand,ui.collapse,button('Столбцы','columns',openColumns));
+    sectionHead.append(element(state.localPreview ? 'h3' : 'h4','aav-section-title','Структура сообщения'), actions);
+    const filters = element('div','aav-filters'), search = searchBox('aav-field-search','Поиск в текущей структуре','Поле, описание, тип…');
+    ui.query = search.el;
+    const searchControl = control('Поиск в топике', ui.query, 'aav-search-field', search.box);
+    ui.queryLabel = searchControl.querySelector('label'); filters.append(searchControl);
+    function changed(k) {
+      state[k] = ui[k].value; state.target = null; defaultExpansion(); renderTables(true);
     }
-    function showTopicPicker() {
-      if (typeof topicInput.showPicker !== 'function') return;
-      try { topicInput.showPicker(); } catch (error) { /* Browser may restrict programmatic picker. */ }
+    ui.query.addEventListener('input', () => changed('query'));
+    [
+      ['required','Наличие ключа',[['','Любое'],['yes','Обязательный'],['no','Необязательный']]],
+      ['nullable','Значение null',[['','Любое'],['yes','Разрешено'],['no','Запрещено']]],
+      ['deprecated','Состояние',[['','Все поля'],['no','Актуальные'],['yes','Устаревшие']]]
+    ].forEach(([k,label,options]) => {
+      ui[k] = select('aav-' + k, options); ui[k].addEventListener('change', () => changed(k)); filters.append(control(label,ui[k]));
+    });
+    ui.reset = button('Сбросить',null,() => { resetFilters(); state.target = null; defaultExpansion(); renderTables(); },'aav-reset');
+    filters.append(ui.reset);
+    const line = element('div','aav-result-line'), legend = element('div','aav-legend');
+    const req = element('span'), nullable = element('span');
+    req.append(flag('*','req','Обязательный ключ'),' обязательный ключ');
+    nullable.append(flag('null','null','Допускает null'),' допускается как значение');
+    legend.append(req, nullable);
+    ui.resultCount = element('span'); ui.resultCount.setAttribute('role','status');
+    line.append(ui.resultCount,legend); workbench.append(sectionHead, filters, line);
+    ui.tables = element('div');
+    ui.dialog = element('dialog','aav-dialog');
+    ui.dialog.addEventListener('click', e => {
+      if (e.target !== ui.dialog) return;
+      const r = ui.dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ui.dialog.close();
+    });
+    root.replaceChildren(hero, nav, ui.summary, workbench, ui.tables, ui.dialog);
+    if (state.localPreview) document.title = model.title + (model.version ? ' · ' + model.version : '');
+    function openLocation() {
+      const loc = readLocation(); const entry = loc ? model.entries.find(e => e.kind === loc.kind && e.key === loc.key) : model.entries[0];
+      if (entry && !availableEntries().includes(entry)) { state.recipient = ''; ui.recipient.value = ''; }
+      chooseEntry(entry, !loc);
     }
-    topicInput.addEventListener('focus', function () {
-      clearCurrentTopicForSelection();
-      showTopicPicker();
-    });
-    topicInput.addEventListener('click', function () {
-      if (clearCurrentTopicForSelection()) showTopicPicker();
-    });
-    topicInput.addEventListener('input', function () {
-      const topic = topicFromInput(topicInput.value);
-      if (topic) selectTopic(topic.address, true);
-    });
-    topicInput.addEventListener('change', function () {
-      const topic = topicFromInput(topicInput.value);
-      if (topic) selectTopic(topic.address, true);
-      else topicInput.value = state.topic ? topicInputLabels.get(state.topic.address) : '';
-    });
-    topicInput.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowDown' && state.topic
-        && topicInput.value === topicInputLabels.get(state.topic.address)) {
-        topicInput.value = '';
-        return;
-      }
-      if (event.key === 'Escape') {
-        topicInput.value = state.topic ? topicInputLabels.get(state.topic.address) : '';
-        topicInput.blur();
-      }
-    });
-    let debounceTimer = 0;
-    search.addEventListener('input', function () {
-      window.clearTimeout(debounceTimer);
-      debounceTimer = window.setTimeout(function () { state.query = search.value.trim().toLocaleLowerCase(); renderTopic(); }, SEARCH_DEBOUNCE_MS);
-    });
-    expand.addEventListener('click', function () { setAllExpansion(content, true); });
-    collapse.addEventListener('click', function () { setAllExpansion(content, false); });
-    exportButton.addEventListener('click', downloadCsv);
-
-    const requested = readUrlState();
-    if (requested) selectTopic(requested, false);
-    else selectTopic(documentModel.topics[0].address, true);
-    if (!state.hashListenerInstalled) {
-      window.addEventListener('hashchange', function () {
-        if (!state.document) return;
-        selectTopic(readUrlState(), false);
-      });
-      state.hashListenerInstalled = true;
-    }
+    openLocation();
+    state.host.view.addEventListener('hashchange', () => { if (state.localPreview || readLocation()) openLocation(); });
   }
-
-  function enumText(values, names) {
-    return values.map(function (value, index) {
-      return valuesForSearch(value) + (index < names.length ? ' — ' + valuesForSearch(names[index]) : '');
-    }).join(' | ');
-  }
-
-  function rowFromNode(node) {
-    const field = effectiveField(node);
-    const formatEnum = formatEnumInfo(node, field);
-    const enumValue = enumText(formatEnum.values, formatEnum.names);
-    const minMax = MIN_MAX_KEYS.filter(function (key) { return hasOwn(field.constraints, key); })
-      .map(function (key) { return key + ': ' + valuesForSearch(field.constraints[key]); }).join(' | ');
-    const row = {
-      property: node.path + (displayTitle(field) ? ' — ' + displayTitle(field) : ''),
-      description: field.description,
-      required: node.required ? 'Да' : 'Нет',
-      deprecated: node.deprecated ? 'Да' : 'Нет',
-      type: field.type,
-      formatEnum: [field.format, enumValue ? 'enum: ' + enumValue : ''].filter(Boolean).join(' | '),
-      format: field.format,
-      ref: node.ref,
-      allOf: node.allOfRefs.join(' | '),
-      enum: enumText(field.enumValues, field.enumNames),
-      enumNames: field.enumNames.map(valuesForSearch).join(' | '),
-      topics: field.xTopics.map(valuesForSearch).join(' | '),
-      minMax: minMax,
-      default: field.hasDefault ? stringify(field.defaultValue, false) : ''
-    };
-    MIN_MAX_KEYS.forEach(function (key) {
-      row[key] = hasOwn(field.constraints, key) ? field.constraints[key] : '';
-    });
-    return row;
-  }
-
-  function collectCsvNodes(node, query, forceVisible, result, seen, includeSelf) {
-    const visible = forceVisible || nodeMatches(node, query);
-    if (!visible) return;
-    const ownMatch = forceVisible || !query || nodeOwnSearchText(node).includes(query);
-    if (includeSelf !== false && node.level > 0 && node.name !== 'items') {
-      const identity = node.path + '\u0000' + node.name + '\u0000' + node.ref;
-      if (!seen.has(identity)) { seen.add(identity); result.push(node); }
-    }
-    node.children.forEach(function (child) { collectCsvNodes(child, query, ownMatch, result, seen, true); });
-    if (node.itemSchema) collectCsvNodes(node.itemSchema, query, ownMatch, result, seen, false);
-    if (node.resolvedNode && !node.recursiveRef) collectCsvNodes(node.resolvedNode, query, ownMatch, result, seen, false);
-    node.allOf.forEach(function (part) { collectCsvNodes(part, query, ownMatch, result, seen, false); });
-  }
-
-  function buildCsvRows() {
-    const rows = []; const topic = state.topic;
-    if (!topic) return rows;
-    topic.messages.forEach(function (message) {
-      const force = messageOwnMatches(topic, message, state.query);
-      buildFieldRows(message.schema, state.query, force, false).forEach(function (fieldRow) {
-        rows.push(rowFromNode(fieldRow.node));
-      });
-    });
-    return rows;
-  }
-
-  function csvCell(value) {
-    const text = value === undefined || value === null ? '' : String(value);
-    return /[";\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-  }
-
-  function downloadCsv() {
-    if (!state.topic) return;
-    const columns = selectedTableColumns();
-    const rows = buildCsvRows();
-    const csv = [columns.map(function (column) { return csvCell(column[1]); }).join(';')].concat(rows.map(function (row) {
-      return columns.map(function (column) { return csvCell(row[column[0]]); }).join(';');
-    })).join('\r\n');
-    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a'); const url = URL.createObjectURL(blob);
-    const date = new Date(); const day = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-    const safeTopic = state.topic.shortName.replace(/[^A-Za-z0-9._-]+/g, '_');
-    link.href = url;
-    link.download = 'asyncapi_' + safeTopic + (state.document.formatVersion ? '_v' + state.document.formatVersion.replace(/[^A-Za-z0-9._-]+/g, '_') : '') + '_' + day + '.csv';
-    document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
-  }
-
   async function start() {
     renderState('Загрузка ' + ATTACHMENT_NAME + '…', false);
     try {
-      const yaml = await loadYaml();
-      let parsed;
-      try { parsed = parseYaml(yaml); }
-      catch (error) { throw new Error(error.message.indexOf('YAML parse error') === 0 ? error.message : 'YAML parse error: ' + error.message); }
-      renderApp(buildDocumentModel(parsed));
-    } catch (error) {
-      console.error('AsyncAPI Viewer:', error);
-      renderState(error.message || String(error), true);
+      state.host = findHost();
+      state.localPreview = !state.host.isConfluence && root.parentElement === document.body && /\/viewer\.html$/i.test(location.pathname);
+      if (state.localPreview && !document.querySelector('meta[name="viewport"]')) {
+        const viewport = element('meta'); viewport.name = 'viewport';
+        viewport.content = 'width=device-width, initial-scale=1'; document.head.append(viewport);
+      }
+      state.source = await loadYaml();
+      state.layout = new WeakMap();
+      state.raw = parseYaml(state.source, state.layout);
+      state.schemaNames = new WeakMap();
+      for (const [name, schema] of Object.entries(state.raw.components?.schemas || {})) {
+        const nodes = [schema];
+        while (nodes.length) {
+          const node = nodes.pop();
+          if (!node || typeof node !== 'object') continue;
+          state.schemaNames.set(node,name); nodes.push(...Object.values(node));
+        }
+      }
+      renderApp(buildDocumentModel(state.raw));
+    }
+    catch (error) {
+      console.error('AsyncAPI Viewer:', error); renderState(error.message || String(error), true);
+      if (state.source) root.append(button('Скачать исходный YAML','download',() => saveFile(state.source,'yaml','',true)));
     }
   }
-
   start();
 }());
 </script>
