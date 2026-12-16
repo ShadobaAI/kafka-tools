@@ -26,7 +26,7 @@ MS SQL Server 2022 с кириллической сортировкой (`Cyrill
 
 [compose.yaml](compose.yaml) запускает отдельный SQL Server 2022 и [SQL MCP Server от Microsoft](https://learn.microsoft.com/en-us/sql/mcp/) на базе Data API builder. Сортировка, локаль и каталог резервных копий совпадают с настройками скрипта; SQL Server по умолчанию доступен на порту `1433`. Данные нового экземпляра сохраняются в отдельном Docker-томе `mssql-data` проекта Compose.
 
-Compose запускает контейнер `mssql-mcp` со своим томом. Если старый экземпляр занимает порт `1433`, остановите его командой `docker stop mssql`. Данные останутся в старом контейнере; при необходимости их нужно перенести отдельно через резервную копию.
+SQL Server работает в контейнере `mssql-mcp` со своим томом. Если старый экземпляр занимает порт `1433`, остановите его командой `docker stop mssql`. Данные останутся в старом контейнере; при необходимости их нужно перенести отдельно через резервную копию.
 
 Пароль `sa` из `docker_run_mssql.ps1` уже указан в Compose-файле для SQL Server, инициализации и строки подключения MCP. Запуск из корня `tools` в PowerShell:
 
@@ -34,18 +34,18 @@ Compose запускает контейнер `mssql-mcp` со своим том
 docker compose -f mssql/compose.yaml up -d
 ```
 
-Эта команда запускает только SQL Server. Политика `unless-stopped` автоматически запускает его вместе с Docker после перезагрузки, если контейнер не был остановлен вручную.
+Эта команда запускает SQL Server и MCP. Политика `unless-stopped` автоматически запускает SQL Server вместе с Docker после перезагрузки, если контейнер не был остановлен вручную.
 
-Чтобы запустить MCP по запросу:
+Для запуска только SQL Server укажите сервис `mssql`.
 
 ```powershell
-docker compose -f mssql/compose.yaml --profile mcp up -d
+docker compose -f mssql/compose.yaml up -d mssql
 ```
 
-SQL Server сначала проходит проверку готовности; затем служба инициализации создаёт две процедуры в `master`, после чего запускается MCP. Контейнеры называются `mssql-mssql-mcp-init` и `mssql-mssql-mcp`. Чтобы остановить только MCP, выполните:
+Когда SQL Server проходит проверку готовности, служба инициализации создаёт две процедуры в `master`. После этого запускается MCP. Контейнеры называются `mssql-mssql-mcp-init` и `mssql-mssql-mcp`. Для отдельной остановки MCP укажите сервис `mssql-mcp` в команде `stop`.
 
 ```powershell
-docker compose -f mssql/compose.yaml --profile mcp stop mssql-mcp
+docker compose -f mssql/compose.yaml stop mssql-mcp
 ```
 
 Пароль задаётся при создании базы и хранится в её томе. При изменении пароля в Compose-файле его нужно согласовать во всех трёх настройках; изменение значения в файле не меняет пароль уже созданной базы.

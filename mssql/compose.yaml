@@ -27,7 +27,6 @@ services:
   mssql-mcp-init:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: mssql-mssql-mcp-init
-    profiles: ["mcp"]
     depends_on:
       mssql:
         condition: service_healthy
@@ -42,7 +41,6 @@ services:
   mssql-mcp:
     image: mcr.microsoft.com/azure-databases/data-api-builder:2.0.12
     container_name: mssql-mssql-mcp
-    profiles: ["mcp"]
     restart: "no"
     depends_on:
       mssql-mcp-init:
